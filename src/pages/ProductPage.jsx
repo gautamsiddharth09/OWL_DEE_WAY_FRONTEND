@@ -7,16 +7,19 @@ import Rating from '../components/Rating';
 import ReviewRatingSummary from '../components/ReviewRatingSummary';
 import { inr } from '../utils/format';
 import { addToCart } from '../store/cartSlice';
+import { updateUser } from '../store/authSlice';
 import { pushToast } from '../store/uiSlice';
 
 const ProductPage = () => {
   const { id } = useParams();
   const location = useSelector((state) => state.location);
+  const { token, user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
 
   useEffect(() => {
     api
@@ -129,12 +132,35 @@ const ProductPage = () => {
             </button>
             <button
               className="btn-outline px-3"
+              disabled={wishlistLoading}
+              aria-label={user?.wishlist?.some((item) => String(item?._id || item) === String(product._id)) ? 'Remove from wishlist' : 'Add to wishlist'}
+              aria-pressed={Boolean(user?.wishlist?.some((item) => String(item?._id || item) === String(product._id)))}
               onClick={async () => {
-                await api.post('/wishlist', { productId: product._id });
-                dispatch(pushToast({ type: 'success', message: 'Saved to wishlist' }));
+                if (!token) {
+                  dispatch(pushToast({ message: 'Login to save wishlist items' }));
+                  navigate(`/login?next=${encodeURIComponent(`/product/${product._id}`)}`);
+                  return;
+                }
+                setWishlistLoading(true);
+                try {
+                  const response = await api.post('/wishlist', { productId: product._id });
+                  const { saved, wishlist } = response.data.data;
+                  dispatch(updateUser({ wishlist }));
+                  dispatch(pushToast({
+                    type: 'success',
+                    message: saved ? 'Added to wishlist' : 'Removed from wishlist',
+                  }));
+                } catch (error) {
+                  dispatch(pushToast({ message: error.message }));
+                } finally {
+                  setWishlistLoading(false);
+                }
               }}
             >
-              <Heart size={16} />
+              <Heart
+                size={16}
+                fill={user?.wishlist?.some((item) => String(item?._id || item) === String(product._id)) ? 'currentColor' : 'none'}
+              />
             </button>
           </div>
           <div className="mt-6 grid gap-3 text-sm sm:grid-cols-2">

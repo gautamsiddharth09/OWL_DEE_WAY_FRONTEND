@@ -1,16 +1,20 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import Rating from './Rating';
 import { inr } from '../utils/format';
 import { addToCart } from '../store/cartSlice';
+import { updateUser } from '../store/authSlice';
 import { pushToast } from '../store/uiSlice';
 import api from '../services/api';
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, onWishlistChange }) => {
   const dispatch = useDispatch();
-  const token = useSelector((state) => state.auth.token);
+  const { token, user } = useSelector((state) => state.auth);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
   const shop = product.shop || {};
+  const isWishlisted = user?.wishlist?.some((id) => String(id?._id || id) === String(product._id)) || false;
   const discount = product.discountPercent || (product.mrp && product.mrp > product.price
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
     : 0);
@@ -33,12 +37,26 @@ const ProductCard = ({ product }) => {
 
   const wish = async (event) => {
     event.preventDefault();
+    event.stopPropagation();
     if (!token) {
       dispatch(pushToast({ message: 'Login to save wishlist items' }));
       return;
     }
-    await api.post('/wishlist', { productId: product._id });
-    dispatch(pushToast({ type: 'success', message: 'Wishlist updated' }));
+    setWishlistLoading(true);
+    try {
+      const response = await api.post('/wishlist', { productId: product._id });
+      const { saved, wishlist } = response.data.data;
+      dispatch(updateUser({ wishlist }));
+      onWishlistChange?.(product._id, saved);
+      dispatch(pushToast({
+        type: 'success',
+        message: saved ? 'Added to wishlist' : 'Removed from wishlist',
+      }));
+    } catch (error) {
+      dispatch(pushToast({ message: error.message }));
+    } finally {
+      setWishlistLoading(false);
+    }
   };
 
   return (
@@ -57,10 +75,12 @@ const ProductCard = ({ product }) => {
         <button
           type="button"
           onClick={wish}
-          className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-brown shadow-soft"
-          aria-label="Save to wishlist"
+          disabled={wishlistLoading}
+          className={`absolute right-3 top-3 rounded-full bg-white/90 p-2 shadow-soft disabled:opacity-60 ${isWishlisted ? 'text-red-600' : 'text-brown'}`}
+          aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-pressed={isWishlisted}
         >
-          <Heart size={16} />
+          <Heart size={16} fill={isWishlisted ? 'currentColor' : 'none'} />
         </button>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
