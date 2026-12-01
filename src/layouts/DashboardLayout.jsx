@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { BellRing, Boxes, ClipboardList, Image as ImageIcon, LayoutDashboard, LogOut, ShieldCheck, Store, Star } from 'lucide-react';
+import { BellRing, Boxes, ClipboardList, Heart, Image as ImageIcon, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import ToastStack from '../components/ToastStack';
 import useSocket from '../hooks/useSocket';
@@ -19,11 +19,9 @@ const DashboardLayout = ({ links, title }) => {
     '/admin/products': Boxes,
     '/admin/hero': ImageIcon,
     '/admin/notifications': BellRing,
-    '/seller': LayoutDashboard,
-    '/seller/products': Boxes,
-    '/seller/orders': ClipboardList,
-    '/seller/requests': Store,
-    '/seller/reviews': Star,
+    '/customer': LayoutDashboard,
+    '/customer/orders': ShoppingBag,
+    '/customer/wishlist': Heart,
   };
 
   return (
@@ -86,7 +84,7 @@ const DashboardLayout = ({ links, title }) => {
                     }`
                   }
                 >
-                  {isAdmin && <Icon size={17} />}
+                  {(isAdmin || title === 'Customer dashboard') && <Icon size={17} />}
                   {link.label}
                 </NavLink>
               );

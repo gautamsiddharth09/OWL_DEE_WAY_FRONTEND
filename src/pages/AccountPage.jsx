@@ -36,6 +36,7 @@ const AccountPage = () => {
         </div>
       )}
       <div className="card divide-y divide-beige">
+        {user.role === 'customer' && <Link className="block p-4" to="/customer">Customer dashboard</Link>}
         <Link className="block p-4" to="/orders">My orders</Link>
         <Link className="block p-4" to="/wishlist">Wishlist</Link>
         <Link className="block p-4" to="/requests">Custom requests</Link>

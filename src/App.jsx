@@ -21,18 +21,16 @@ import {
   SupportPage,
   TermsPage,
 } from './pages/StaticPages';
-import { SellerHome, SellerOrders, SellerProducts, SellerRequests, SellerReviews } from './pages/seller/SellerDashboard';
+import CustomerHome from './pages/customer/CustomerDashboard';
 import { AdminHome, AdminProducts } from './pages/admin/AdminPages';
 import { AdminOrderDetail, OrderManagement } from './pages/admin/OrderManagementPages';
 import HeroSettingsPage from './pages/admin/HeroSettingsPage';
 import AdminFcmSettingsPage from './pages/admin/AdminFcmSettingsPage';
 
-const sellerLinks = [
-  { to: '/seller', label: 'Overview' },
-  { to: '/seller/products', label: 'Products' },
-  { to: '/seller/orders', label: 'Orders' },
-  { to: '/seller/requests', label: 'Enquiries' },
-  { to: '/seller/reviews', label: 'Reviews' },
+const customerLinks = [
+  { to: '/customer', label: 'Overview' },
+  { to: '/customer/orders', label: 'My orders' },
+  { to: '/customer/wishlist', label: 'Wishlist' },
 ];
 
 const adminLinks = [
@@ -95,19 +93,18 @@ const App = () => (
     </Route>
 
     <Route
-      path="/seller"
+      path="/customer"
       element={
-        <Protected roles={['seller', 'admin']}>
-          <DashboardLayout links={sellerLinks} title="Seller dashboard" />
+        <Protected roles={['customer']}>
+          <DashboardLayout links={customerLinks} title="Customer dashboard" />
         </Protected>
       }
     >
-      <Route index element={<SellerHome />} />
-      <Route path="products" element={<SellerProducts />} />
-      <Route path="orders" element={<SellerOrders />} />
-      <Route path="requests" element={<SellerRequests />} />
-      <Route path="reviews" element={<SellerReviews />} />
+      <Route index element={<CustomerHome />} />
+      <Route path="orders" element={<OrdersPage />} />
+      <Route path="wishlist" element={<WishlistPage />} />
     </Route>
+    <Route path="/seller/*" element={<Navigate to="/account" replace />} />
 
     <Route
       path="/admin"

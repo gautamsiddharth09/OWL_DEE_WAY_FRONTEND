@@ -21,7 +21,7 @@ const LoginPage = () => {
     dispatch(setCredentials(data));
     const role = data.user.role;
     if (role === 'admin') navigate('/admin');
-    else if (role === 'seller') navigate('/seller');
+    else if (role === 'customer') navigate(params.get('next') || '/customer');
     else navigate(params.get('next') || '/account');
   };
 

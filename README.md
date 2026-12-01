@@ -1,13 +1,13 @@
 # OWL DEE WAY — Frontend
 
-The customer storefront and admin/seller web dashboards for OWL DEE WAY. This folder is a standalone React single-page application with its own `package.json`, dependencies, environment, and Vite scripts.
+The customer storefront and customer/admin dashboards for OWL DEE WAY. This folder is a standalone React single-page application with its own `package.json`, dependencies, environment, and Vite scripts.
 
 ## User-facing features
 
 - Storefront home page, category/search results, product details, shop pages, and reviews.
 - Shopping cart, COD checkout, customer order history, and order tracking timeline.
+- Customer dashboard with order summaries, recent orders, and wishlist shortcuts.
 - Account, wishlist, custom requests, and support pages.
-- Protected seller workspace for products, orders, reviews, and enquiries.
 - Protected admin workspace for OMS, products, hero carousel images, and notification settings.
 - Responsive layouts, reusable components, location selection, and map-based browsing.
 - Socket.IO in-app updates and Firebase Cloud Messaging push setup for admin devices.
@@ -77,7 +77,7 @@ frontend/
 │   ├── contexts/             # Admin FCM registration and notification state
 │   ├── hooks/                # Shared hooks, including Socket.IO
 │   ├── layouts/              # Storefront and dashboard layouts
-│   ├── pages/                # Customer, admin, and seller routes
+│   ├── pages/                # Storefront, customer, and admin routes
 │   ├── services/             # API and Firebase client setup
 │   ├── store/                # Redux store and slices
 │   ├── utils/                # Formatting and localization helpers
@@ -98,7 +98,8 @@ frontend/
 | `/cart`, `/checkout` | Cart and cash-on-delivery checkout. |
 | `/orders`, `/orders/:id` | Authenticated customer's orders and tracking. |
 | `/account`, `/wishlist`, `/requests` | Account, saved products, and custom requests. |
-| `/seller`, `/seller/*` | Seller overview, products, orders, reviews, and enquiries. |
+| `/customer`, `/customer/orders`, `/customer/wishlist` | Customer dashboard, order list, and wishlist. |
+| `/seller/*` | Legacy redirect to the account page. |
 | `/admin`, `/admin/orders/*` | Admin overview, OMS list, and order details. |
 | `/admin/products`, `/admin/hero` | Admin product and homepage hero-image management. |
 | `/admin/notifications` | Admin FCM setup and device registration. |
@@ -109,9 +110,9 @@ Protected routes rely on the current authentication state and role. The API clie
 
 | Area | Location | Responsibility |
 | --- | --- | --- |
-| Route composition | `src/App.jsx` | Customer, seller, and admin route definitions and access guards. |
+| Route composition | `src/App.jsx` | Customer and admin route definitions and access guards. |
 | Shared UI | `src/components/` | Navigation, product cards, forms, feedback, and reusable widgets. |
-| Page screens | `src/pages/` | Storefront, account, order, seller, and admin pages. |
+| Page screens | `src/pages/` | Storefront, customer, account, order, and admin pages. |
 | Layouts | `src/layouts/` | Storefront shell and dashboard navigation. |
 | Global state | `src/store/` | Auth, cart, location, and UI Redux slices. |
 | API client | `src/services/api.js` | Axios base URL, Bearer token, and normalized errors. |
