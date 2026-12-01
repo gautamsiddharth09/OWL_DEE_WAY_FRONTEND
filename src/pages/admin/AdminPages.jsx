@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   Activity,
   ArrowRight,
@@ -50,6 +51,7 @@ const categoryProductFields = {
 };
 
 export const AdminHome = () => {
+  const user = useSelector((state) => state.auth.user);
   const [data, setData] = useState(null);
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
