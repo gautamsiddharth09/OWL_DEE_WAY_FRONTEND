@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brown: #652b12;
+  --gold: #f2ac18;
+  --cream: #fff8e5;
+  --leaf: #4d9848;
+  --beige: #f6e7bd;
+  --ink: #29180f;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-cream text-ink font-body antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  @apply font-heading text-brown;
+}
+
+.container-pad {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-btn px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-primary {
+  @apply btn bg-brown text-white hover:bg-[#4e200d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown;
+}
+
+.btn-secondary {
+  @apply btn bg-gold text-ink hover:bg-[#e09c10] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold;
+}
+
+.btn-outline {
+  @apply btn border border-brown bg-transparent text-brown hover:bg-beige;
+}
+
+.btn-success {
+  @apply btn bg-leaf text-white hover:bg-[#3d7c39];
+}
+
+input,
+select,
+textarea {
+  @apply w-full rounded-btn border border-beige bg-white px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brown;
+}
+
+.card {
+  @apply rounded-2xl bg-white shadow-card;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

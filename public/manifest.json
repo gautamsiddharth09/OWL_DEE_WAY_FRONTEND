@@ -1,0 +1,16 @@
+{
+  "name": "OWL DEE WAY",
+  "short_name": "OWL DEE WAY",
+  "description": "Your local marketplace. Everything you need. Same day delivery.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8E5",
+  "theme_color": "#652B12",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
