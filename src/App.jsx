@@ -96,7 +96,7 @@ const App = () => (
       path="/customer"
       element={
         <Protected roles={['customer']}>
-          <DashboardLayout links={customerLinks} title="Customer dashboard" />
+          <DashboardLayout links={customerLinks} title="User dashboard" />
         </Protected>
       }
     >
@@ -104,7 +104,6 @@ const App = () => (
       <Route path="orders" element={<OrdersPage />} />
       <Route path="wishlist" element={<WishlistPage />} />
     </Route>
-    <Route path="/seller/*" element={<Navigate to="/account" replace />} />
 
     <Route
       path="/admin"

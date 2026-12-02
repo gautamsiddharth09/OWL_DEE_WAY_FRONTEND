@@ -5,7 +5,8 @@ import { Heart } from 'lucide-react';
 import api from '../services/api';
 import Rating from '../components/Rating';
 import ReviewRatingSummary from '../components/ReviewRatingSummary';
-import { inr } from '../utils/format';
+import OrderReviewForm from '../components/OrderReviewForm';
+import { inr, orderStatusOf } from '../utils/format';
 import { addToCart } from '../store/cartSlice';
 import { updateUser } from '../store/authSlice';
 import { pushToast } from '../store/uiSlice';
@@ -20,12 +21,66 @@ const ProductPage = () => {
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
   const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [reviewAccess, setReviewAccess] = useState('checking');
+  const [reviewAccessError, setReviewAccessError] = useState('');
+  const [reviewContext, setReviewContext] = useState(null);
 
   useEffect(() => {
     api
       .get(`/products/${id}`, { params: { lat: location.lat, lng: location.lng } })
       .then((res) => setData(res.data.data));
   }, [id, location.lat, location.lng]);
+
+  useEffect(() => {
+    let activeRequest = true;
+    setReviewContext(null);
+    setReviewAccessError('');
+
+    if (user?.role !== 'customer') {
+      setReviewAccess(user ? 'not-customer' : 'guest');
+      return () => {
+        activeRequest = false;
+      };
+    }
+
+    setReviewAccess('checking');
+    const loadReviewAccess = async () => {
+      try {
+        const response = await api.get('/orders/mine');
+        const order = response.data.data.items.find((customerOrder) => (
+          orderStatusOf(customerOrder) === 'DELIVERED'
+          && customerOrder.items.some((item) => String(item.product?._id || item.product) === String(id))
+        ));
+
+        if (!order) {
+          if (activeRequest) setReviewAccess('not-eligible');
+          return;
+        }
+
+        const item = order.items.find((orderItem) => (
+          String(orderItem.product?._id || orderItem.product) === String(id)
+        ));
+        const reviewResponse = await api.get(`/reviews/order/${order._id}`);
+        const existingReview = reviewResponse.data.data.items.find(
+          (review) => String(review.product) === String(id)
+        );
+        if (activeRequest) {
+          setReviewContext({ orderId: order._id, item, review: existingReview });
+          setReviewAccess('eligible');
+        }
+      } catch (error) {
+        if (activeRequest) {
+          setReviewAccessError(error.message);
+          setReviewAccess('error');
+        }
+      }
+    };
+
+    loadReviewAccess();
+    return () => {
+      activeRequest = false;
+    };
+  }, [id, user?.id, user?.role]);
 
   if (!data) return <div className="container-pad py-16 text-sm">Loading product…</div>;
   const { product, reviews } = data;
@@ -163,8 +218,51 @@ const ProductPage = () => {
               />
             </button>
           </div>
-          <div className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
-          </div>
+          <section id="write-product-review" className="mt-6 scroll-mt-24">
+            {reviewAccess === 'eligible' && reviewContext ? (
+              <OrderReviewForm
+                orderId={reviewContext.orderId}
+                item={reviewContext.item}
+                review={reviewContext.review}
+                onSaved={(savedReview) => {
+                  setReviewContext((current) => ({ ...current, review: savedReview }));
+                }}
+              />
+            ) : (
+              <div className="rounded-2xl border border-beige bg-white p-4">
+                <h2 className="text-base font-bold">Write a product review</h2>
+                {reviewAccess === 'checking' && (
+                  <p className="mt-2 text-sm text-ink/65">Checking your delivered orders…</p>
+                )}
+                {reviewAccess === 'not-eligible' && (
+                  <p className="mt-2 text-sm text-ink/65">
+                    You can review this product after you purchase it and the order is delivered.
+                  </p>
+                )}
+                {reviewAccess === 'guest' && (
+                  <>
+                    <p className="mt-2 text-sm text-ink/65">Sign in and purchase this product to review it after delivery.</p>
+                    <button
+                      type="button"
+                      className="btn-primary mt-3"
+                      onClick={() => navigate(`/login?next=${encodeURIComponent(`/product/${product._id}#write-product-review`)}`)}
+                    >
+                      Sign in to review
+                    </button>
+                  </>
+                )}
+                {reviewAccess === 'not-customer' && (
+                  <p className="mt-2 text-sm text-ink/65">Customer reviews are available to verified purchasers after delivery.</p>
+                )}
+                {reviewAccess === 'error' && (
+                  <p className="mt-2 text-sm text-red-700" role="alert">{reviewAccessError}</p>
+                )}
+              </div>
+            )}
+          </section>
+          {reviewAccess === 'eligible' && reviewAccessError && (
+            <p className="mt-2 text-sm text-red-700" role="alert">{reviewAccessError}</p>
+          )}
         </div>
       </div>
 

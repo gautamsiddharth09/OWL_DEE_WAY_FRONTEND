@@ -21,8 +21,7 @@ const LoginPage = () => {
     dispatch(setCredentials(data));
     const role = data.user.role;
     if (role === 'admin') navigate('/admin');
-    else if (role === 'customer') navigate(params.get('next') || '/customer');
-    else navigate(params.get('next') || '/account');
+    else navigate(params.get('next') || '/customer');
   };
 
   const sendOtp = async (event) => {
@@ -69,7 +68,7 @@ const LoginPage = () => {
     <div className="container-pad max-w-md py-12">
       <div className="card p-6">
         <h1 className="text-2xl">Welcome back</h1>
-        <p className="mt-1 text-sm text-ink/70">Use OTP for customers, or password for the admin demo account.</p>
+        <p className="mt-1 text-sm text-ink/70">Sign in as a user with OTP, or use your admin password.</p>
         <div className="mt-4 flex gap-2">
           <button className={mode === 'otp' ? 'btn-primary' : 'btn-outline'} onClick={() => setMode('otp')}>OTP</button>
           <button className={mode === 'password' ? 'btn-primary' : 'btn-outline'} onClick={() => setMode('password')}>Password</button>
@@ -88,9 +87,9 @@ const LoginPage = () => {
             <button className="btn-primary w-full" disabled={loading}>Login</button>
           </form>
         )}
-        <p className="mt-4 text-xs text-ink/60">
+        {/* <p className="mt-4 text-xs text-ink/60">
           Demo: Customer 9876543210 / Customer@123 · Admin 9999999999 / Admin@123 · OTP 123456
-        </p>
+        </p> */}
       </div>
     </div>
   );

@@ -28,7 +28,7 @@ const AccountPage = () => {
   return (
     <div className="container-pad max-w-xl space-y-4 py-10">
       <h1 className="text-3xl">{user.name}</h1>
-      <p className="text-sm text-ink/70">{user.phone} · {user.role}</p>
+      <p className="text-sm text-ink/70">{user.phone} · {user.role === 'admin' ? 'admin' : 'user'}</p>
       {referral && (
         <div className="card p-4">
           <p className="text-sm font-semibold">Referral code: {referral.code}</p>
@@ -36,11 +36,16 @@ const AccountPage = () => {
         </div>
       )}
       <div className="card divide-y divide-beige">
-        {user.role === 'customer' && <Link className="block p-4" to="/customer">Customer dashboard</Link>}
-        <Link className="block p-4" to="/orders">My orders</Link>
-        <Link className="block p-4" to="/wishlist">Wishlist</Link>
-        <Link className="block p-4" to="/requests">Custom requests</Link>
-        {user.role === 'admin' && <Link className="block p-4" to="/admin">Admin dashboard</Link>}
+        {user.role === 'admin' ? (
+          <Link className="block p-4" to="/admin">Admin dashboard</Link>
+        ) : (
+          <>
+            <Link className="block p-4" to="/customer">User dashboard</Link>
+            <Link className="block p-4" to="/orders">My orders</Link>
+            <Link className="block p-4" to="/wishlist">Wishlist</Link>
+            <Link className="block p-4" to="/requests">Custom requests</Link>
+          </>
+        )}
       </div>
       <div className="flex gap-2">
         <button className={language === 'en' ? 'btn-primary' : 'btn-outline'} onClick={() => dispatch(setLanguage('en'))}>English</button>

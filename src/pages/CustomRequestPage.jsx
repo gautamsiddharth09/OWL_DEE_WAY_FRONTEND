@@ -21,7 +21,7 @@ const CustomRequestPage = () => {
         onSubmit={async (e) => {
           e.preventDefault();
           await api.post('/requests', form);
-          dispatch(pushToast({ type: 'success', message: 'Request sent to nearby sellers' }));
+          dispatch(pushToast({ type: 'success', message: 'Your request was submitted successfully' }));
           setForm({ ...form, title: '', description: '' });
           load();
         }}

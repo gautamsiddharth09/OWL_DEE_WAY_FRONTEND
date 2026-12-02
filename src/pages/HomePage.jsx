@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock3, MapPinned, Store } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Clock3, MapPinned, Store } from 'lucide-react';
 import api from '../services/api';
 import SearchBar from '../components/SearchBar';
 import LocationPicker from '../components/LocationPicker';
 import CategoryCard from '../components/CategoryCard';
 import ProductCard from '../components/ProductCard';
 import Rating from '../components/Rating';
-import ReviewRatingSummary from '../components/ReviewRatingSummary';
 import Skeleton from '../components/Skeleton';
 import { t } from '../utils/i18n';
 
 const HomePage = () => {
   const location = useSelector((state) => state.location);
   const language = useSelector((state) => state.ui.language);
+  const user = useSelector((state) => state.auth.user);
+  const canReviewAsBuyer = user?.role === 'customer';
   const [data, setData] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [error, setError] = useState('');
@@ -125,7 +127,7 @@ const HomePage = () => {
       </section>
 
       <section className="container-pad mt-8">
-        <h2 className="mb-4 text-2xl">Shop by Category</h2>
+        <h2 className="mb-4 text-2xl">Product by Category</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <CategoryCard
             to="/category/food"
@@ -161,49 +163,125 @@ const HomePage = () => {
       {data && section('Popular near you', data.popular)}
       {data && section('Recently added', data.newest)}
 
-      <section className="container-pad mt-12 overflow-hidden rounded-3xl bg-brown p-8 text-cream sm:p-12">
-        <p className="text-gold">Same Day Delivery</p>
-        <h2 className="mt-2 text-3xl text-cream">Ready when the shop is ready.</h2>
-        <p className="mt-3 max-w-xl text-beige">
-          Delivery time depends on seller readiness, distance and product type. Food can arrive in under two hours. Furniture is scheduled with installation.
-        </p>
-      </section>
+      
+<section className="container-pad mt-12 overflow-hidden rounded-3xl bg-brown p-8 text-cream sm:p-12">
+  <p className="text-gold">Fast & Reliable Delivery</p>
+  <h2 className="mt-2 text-3xl text-cream">
+    Your order, our responsibility.
+  </h2>
+  <p className="mt-3 max-w-xl text-beige">
+    From sourcing products from trusted local shops to delivering them
+    to your doorstep, OWL DEE WAY handles everything. Food, gadgets
+    and interior products, all in one place.
+  </p>
+</section>
 
-      <section className="container-pad mt-12">
-        <h2 className="mb-4 text-2xl">How it works</h2>
-        <div className="grid gap-4 md:grid-cols-4">
-          {[
-            { icon: MapPinned, title: 'Choose your area', text: 'We show shops that can actually reach you.' },
-            { icon: Store, title: 'Pick a local seller', text: 'No extra distributor between you and the shop.' },
-            { icon: Clock3, title: 'Book or checkout', text: 'Pay online or cash on delivery where supported.' },
-            { icon: CheckCircle2, title: 'Track to the door', text: 'Sellers and admin are notified instantly.' },
-          ].map((step) => (
-            <div key={step.title} className="card p-5">
-              <step.icon className="text-gold" />
-              <h3 className="mt-3 text-base">{step.title}</h3>
-              <p className="mt-1 text-sm text-ink/70">{step.text}</p>
+<section className="container-pad mt-12">
+  <h2 className="mb-4 text-2xl">How it works</h2>
+  <div className="grid gap-4 md:grid-cols-4">
+    {[
+      {
+        icon: MapPinned,
+        title: 'Choose your area',
+        text: 'Enter your location to explore products available for delivery in your area.',
+      },
+      {
+        icon: Store,
+        title: 'Explore products',
+        text: 'Discover food, gadgets, interior products and more, all from OWL DEE WAY.',
+      },
+      {
+        icon: Clock3,
+        title: 'Place your order',
+        text: 'Order directly from OWL DEE WAY and pay online or choose Cash on Delivery where available.',
+      },
+      {
+        icon: CheckCircle2,
+        title: 'Delivered to your door',
+        text: 'We manage sourcing, order processing and delivery to bring your products right to your doorstep.',
+      },
+    ].map((step) => (
+      <div key={step.title} className="card p-5">
+        <step.icon className="text-gold" />
+        <h3 className="mt-3 text-base">{step.title}</h3>
+        <p className="mt-1 text-sm text-ink/70">{step.text}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+      <section className="mt-12 bg-[#fbf2dc] py-8 sm:py-10" aria-label="Customer reviews">
+        <div className="container-pad mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Kind words from our customers</p>
+            <h2 className="mt-1 text-2xl">Customer reviews</h2>
+          </div>
+        </div>
+        {reviews.length > 0 ? (
+          <div className="customer-review-viewport overflow-hidden">
+            <div className="customer-review-marquee flex w-max">
+              {[0, 1].map((copy) => (
+                <ul
+                  key={copy}
+                  className="flex shrink-0 gap-4 pr-4"
+                  aria-hidden={copy === 1}
+                >
+                  {reviews.map((review) => (
+                    <li key={`${copy}-${review._id}`} className="w-[320px] sm:w-[400px]">
+                      <article className="flex h-full items-center gap-3 rounded-2xl border border-beige bg-white px-4 py-3 shadow-soft">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <p className="max-w-32 truncate text-sm font-bold text-brown">
+                              {review.customer?.name || 'Customer'}
+                            </p>
+                            <Rating value={review.rating} />
+                          </div>
+                          <p className="mt-1 truncate text-sm text-ink/75" title={review.comment || ''}>
+                            {review.comment || 'Shared a rating for their OWL DEE WAY experience.'}
+                          </p>
+                        </div>
+                        {review.verifiedPurchase && (
+                          <span className="shrink-0 rounded-full bg-[#edf6eb] px-2 py-1 text-[10px] font-semibold text-leaf">
+                            Verified
+                          </span>
+                        )}
+                        {review.images?.[0] && (
+                          <img
+                            src={review.images[0]}
+                            alt="Photo shared with customer review"
+                            className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                          />
+                        )}
+                      </article>
+                    </li>
+                  ))}
+                </ul>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="container-pad mt-12">
-        <h2 className="mb-4 text-2xl">Customer reviews</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {reviews.map((review) => (
-            <article key={review._id} className="card p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-semibold">{review.customer?.name}</p>
-                <Rating value={review.rating} />
+          </div>
+        ) : (
+          <div className="container-pad">
+            <p className="rounded-2xl border border-beige bg-white px-5 py-4 text-sm text-ink/70">
+              No customer reviews yet. After a delivered order, you can share your experience from your order details.
+            </p>
+          </div>
+        )}
+        {(!user || canReviewAsBuyer) && (
+          <div className="container-pad mt-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-beige bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="font-bold">Have a delivered order?</h3>
+                <p className="mt-1 text-sm text-ink/65">Rate your product and share a comment or photos with other customers.</p>
               </div>
-              <p className="mt-2 text-sm text-ink/80">{review.comment}</p>
-              <ReviewRatingSummary review={review} />
-              {review.verifiedPurchase && (
-                <p className="mt-3 text-xs font-semibold text-leaf">Verified purchase</p>
-              )}
-            </article>
-          ))}
-        </div>
+              <Link
+                to={canReviewAsBuyer ? '/orders' : '/login?next=%2Forders'}
+                className="btn-primary shrink-0"
+              >
+                {canReviewAsBuyer ? 'Review your order' : 'Sign in to review'} <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        )}
       </section>
 
     </div>

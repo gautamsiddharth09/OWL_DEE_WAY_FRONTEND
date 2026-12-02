@@ -1,38 +1,47 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import api from '../services/api';
 import { formatWhen, inr, orderStatusOf, statusLabel } from '../utils/format';
-import ServiceRatingInput from '../components/ServiceRatingInput';
+import OrderReviewForm from '../components/OrderReviewForm';
 
 const STEPS = ['NEW_ORDER', 'PENDING', 'CONFIRMED', 'PROCESSING', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 const CUSTOMER_CANCEL = ['NEW_ORDER', 'PENDING', 'CONFIRMED', 'PROCESSING', 'PACKED'];
 
 const OrderDetailPage = () => {
   const { id } = useParams();
+  const location = useLocation();
   const user = useSelector((state) => state.auth.user);
+  const reviewFormRef = useRef(null);
   const [order, setOrder] = useState(null);
+  const [orderReviews, setOrderReviews] = useState({});
   const [timeline, setTimeline] = useState([]);
   const [error, setError] = useState('');
+  const [reviewLoadError, setReviewLoadError] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
-  const [review, setReview] = useState({
-    qualityRating: 5,
-    sellerRating: 5,
-    deliveryRating: 5,
-    comment: '',
-  });
-  const [reviewLoading, setReviewLoading] = useState(false);
-  const [reviewError, setReviewError] = useState('');
-  const [reviewMessage, setReviewMessage] = useState('');
 
-  const load = async () => {
+  const load = async (includeReviews = false) => {
     try {
       const [orderResponse, timelineResponse] = await Promise.all([
         api.get(`/orders/${id}`),
         api.get(`/orders/${id}/timeline`),
       ]);
-      setOrder(orderResponse.data.data.order);
+      const nextOrder = orderResponse.data.data.order;
+      let nextReviews = {};
+      if (includeReviews && user?.role === 'customer' && orderStatusOf(nextOrder) === 'DELIVERED') {
+        try {
+          const reviewResponse = await api.get(`/reviews/order/${id}`);
+          nextReviews = Object.fromEntries(
+            reviewResponse.data.data.items.map((review) => [String(review.product), review])
+          );
+          setReviewLoadError('');
+        } catch (reviewError) {
+          setReviewLoadError(reviewError.message);
+        }
+      }
+      setOrder(nextOrder);
       setTimeline(timelineResponse.data.data.items);
+      if (includeReviews) setOrderReviews(nextReviews);
       setError('');
     } catch (loadError) {
       setError(loadError.message);
@@ -40,14 +49,22 @@ const OrderDetailPage = () => {
   };
 
   useEffect(() => {
-    load();
+    load(true);
     const intervalId = window.setInterval(load, 15000);
     return () => window.clearInterval(intervalId);
   }, [id]);
 
+  useEffect(() => {
+    if (location.hash === '#review' && order?._id) {
+      reviewFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [location.hash, order?._id]);
+
   if (!order) return <div className="container-pad py-16">{error || 'Loading…'}</div>;
   const orderStatus = orderStatusOf(order);
-  const current = STEPS.indexOf(orderStatus);
+  const progressStatus = orderStatus === 'DELIVERY_FAILED' ? 'OUT_FOR_DELIVERY' : orderStatus;
+  const current = STEPS.indexOf(progressStatus);
+  const lastActivity = timeline[timeline.length - 1];
 
   return (
     <div className="container-pad max-w-3xl py-8">
@@ -56,6 +73,9 @@ const OrderDetailPage = () => {
       <p className="mt-1 text-sm">
         {statusLabel[orderStatus]} · {inr(order.pricing.total)} · {order.paymentMethod === 'cod' ? 'Cash on delivery' : order.paymentMethod}
       </p>
+      {lastActivity && (
+        <p className="mt-1 text-xs text-ink/55">Tracking updated {formatWhen(lastActivity.createdAt)}</p>
+      )}
       {order.paymentMethod === 'cod' && (
         <p className="mt-1 text-xs text-ink/60">
           {order.paymentStatus === 'paid' ? 'Cash collected on delivery.' : 'Payment is due in cash when your order arrives.'}
@@ -70,7 +90,11 @@ const OrderDetailPage = () => {
           </div>
         ))}
       </div>
-
+      {orderStatus === 'DELIVERY_FAILED' && (
+        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          A delivery attempt could not be completed. We’ll update your tracking when another attempt is arranged.
+        </p>
+      )}
       {order.shippingDetails?.trackingNumber && (
         <div className="card mt-4 p-4 text-sm">
           <h2 className="font-semibold">Shipment tracking</h2>
@@ -113,59 +137,42 @@ const OrderDetailPage = () => {
       </div>
 
       {orderStatus === 'DELIVERED' && user?.role === 'customer' && (
-        <form
-          className="card mt-6 space-y-3 p-4"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setReviewLoading(true);
-            setReviewError('');
-            setReviewMessage('');
-            try {
-              await api.post('/reviews', {
-                orderId: order._id,
-                productId: order.items[0].product,
-                ...review,
-              });
-              setReviewMessage('Your review has been saved. You can update the ratings and submit again.');
-            } catch (submitError) {
-              setReviewError(submitError.message);
-            } finally {
-              setReviewLoading(false);
-            }
-          }}
+        <section
+          id="review"
+          ref={reviewFormRef}
+          className="mt-6 space-y-4"
         >
           <div>
-            <h2 className="text-lg">Review your experience</h2>
-            <p className="text-sm text-ink/60">Rate each part of the service separately.</p>
+            <h2 className="text-xl">Rate your delivered items</h2>
+            <p className="mt-1 text-sm text-ink/60">Share a star rating, a review, and optional photos for each product.</p>
           </div>
-          <ServiceRatingInput
-            label="Product quality"
-            value={review.qualityRating}
-            onChange={(qualityRating) => setReview({ ...review, qualityRating })}
-          />
-          <ServiceRatingInput
-            label="Seller service"
-            value={review.sellerRating}
-            onChange={(sellerRating) => setReview({ ...review, sellerRating })}
-          />
-          <ServiceRatingInput
-            label="Delivery service"
-            value={review.deliveryRating}
-            onChange={(deliveryRating) => setReview({ ...review, deliveryRating })}
-          />
-          <textarea
-            rows="3"
-            value={review.comment}
-            onChange={(e) => setReview({ ...review, comment: e.target.value })}
-            placeholder="Tell us what went well or what could be improved"
-          />
-          {reviewError && <p className="text-sm text-red-600">{reviewError}</p>}
-          {reviewMessage && <p className="text-sm text-leaf">{reviewMessage}</p>}
-          <button className="btn-primary" disabled={reviewLoading}>
-            {reviewLoading ? 'Saving…' : reviewMessage ? 'Update review' : 'Submit review'}
-          </button>
-        </form>
+          {reviewLoadError && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{reviewLoadError}</p>}
+          {order.items.map((item, index) => {
+            const productId = String(item.product?._id || item.product);
+            return (
+              <OrderReviewForm
+                key={`${productId}-${index}`}
+                orderId={order._id}
+                item={item}
+                review={orderReviews[productId]}
+                onSaved={(savedReview) => {
+                  setOrderReviews((currentReviews) => ({
+                    ...currentReviews,
+                    [String(savedReview.product)]: savedReview,
+                  }));
+                }}
+              />
+            );
+          })}
+        </section>
       )}
+      {user?.role === 'customer'
+        && orderStatus !== 'DELIVERED'
+        && !['CANCELLED', 'REJECTED', 'RETURNED', 'REFUNDED'].includes(orderStatus) && (
+          <p className="mt-6 rounded-xl border border-beige bg-white p-4 text-sm text-ink/70">
+            Review option will be available here after this order is delivered.
+          </p>
+        )}
 
       {user?.role === 'customer' && CUSTOMER_CANCEL.includes(orderStatus) && (
         <button

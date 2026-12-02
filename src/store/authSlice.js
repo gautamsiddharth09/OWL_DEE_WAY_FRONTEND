@@ -1,11 +1,15 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const storedUser = localStorage.getItem('odw_user');
+const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+const initialUser = parsedUser && ['seller', 'delivery'].includes(parsedUser.role)
+  ? { ...parsedUser, role: 'customer' }
+  : parsedUser;
 
 const authSlice = createSlice({
   name: 'auth',
   initialState: {
-    user: storedUser ? JSON.parse(storedUser) : null,
+    user: initialUser,
     token: localStorage.getItem('odw_token'),
   },
   reducers: {

@@ -65,3 +65,28 @@ textarea {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+.customer-review-marquee {
+  animation: customer-review-marquee 38s linear infinite;
+}
+
+.customer-review-marquee:hover,
+.customer-review-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+@keyframes customer-review-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-review-viewport {
+    overflow-x: auto;
+  }
+
+  .customer-review-marquee {
+    animation: none;
+  }
+}

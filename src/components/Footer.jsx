@@ -39,7 +39,7 @@ const Footer = () => (
       </div>
     </div>
     <div className="border-t border-white/10 py-4 text-center text-xs text-beige">
-      © {new Date().getFullYear()} OWL DEE WAY. Serving Patna first.
+      © {new Date().getFullYear()} OWL DEE WAY. All rights reserved.
     </div>
   </footer>
 );

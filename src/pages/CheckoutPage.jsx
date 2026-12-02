@@ -128,11 +128,6 @@ const CheckoutPage = () => {
             onChange={(e) => setForm({ ...form, [field]: e.target.value })}
           />
         ))}
-        <select value={form.deliveryType} onChange={(e) => setForm({ ...form, deliveryType: e.target.value })}>
-          <option value="seller">Seller-managed delivery</option>
-          <option value="platform">Platform delivery partner</option>
-          <option value="pickup">Customer pickup</option>
-        </select>
         <div className="rounded-xl border border-leaf/20 bg-leaf/5 p-4">
           <p className="font-semibold">Cash on Delivery</p>
           <p className="mt-1 text-sm text-ink/70">Pay the delivery amount in cash when your order arrives.</p>

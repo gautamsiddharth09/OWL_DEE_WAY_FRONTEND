@@ -84,7 +84,7 @@ const DashboardLayout = ({ links, title }) => {
                     }`
                   }
                 >
-                  {(isAdmin || title === 'Customer dashboard') && <Icon size={17} />}
+                  {(isAdmin || title === 'User dashboard') && <Icon size={17} />}
                   {link.label}
                 </NavLink>
               );
