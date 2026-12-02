@@ -31,27 +31,7 @@ const OrdersPage = () => {
                 <Link to={`/orders/${order._id}#review`} className="btn-primary py-1 text-xs">
                   Write review
                 </Link>
-                <button
-                  className="btn-outline py-1 text-xs"
-                  onClick={async () => {
-                    const res = await api.post(`/orders/${order._id}/reorder`);
-                    const { shopId, items } = res.data.data;
-                    for (const item of items) {
-                      dispatch(addToCart({
-                        productId: item.productId,
-                        shopId,
-                        name: item.name,
-                        price: item.price,
-                        image: item.image,
-                        shopName: 'Previous shop',
-                        quantity: item.quantity,
-                      }));
-                    }
-                    window.location.assign('/cart');
-                  }}
-                >
-                  Reorder
-                </button>
+                
               </div>
             )}
           </article>
