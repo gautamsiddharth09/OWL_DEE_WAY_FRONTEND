@@ -21,6 +21,7 @@ const productCategories = [
   { value: 'food', label: 'Food' },
   { value: 'gadgets', label: 'Gadgets' },
   { value: 'interior', label: 'Interior' },
+  { value: 'Others', label: 'Others' }
 ];
 
 const categoryProductFields = {

@@ -10,6 +10,7 @@ const links = [
   { to: '/category/food', label: 'Food' },
   { to: '/category/gadgets', label: 'Gadgets' },
   { to: '/category/interior', label: 'Interior' },
+  { to: '/category/Others', label: 'Others' },
 ];
 
 const Navbar = () => {

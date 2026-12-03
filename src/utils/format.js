@@ -5,6 +5,8 @@ export const inr = (value) =>
     maximumFractionDigits: 0,
   }).format(value || 0);
 
+export const shippingFeeForSubtotal = (subtotal) => (subtotal < 499 ? 49 : 0);
+
 export const categoryLabel = {
   food: 'Food & Bakery',
   gadgets: 'Gadgets & Electronics',

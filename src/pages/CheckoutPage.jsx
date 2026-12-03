@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { clearCart } from '../store/cartSlice';
-import { inr } from '../utils/format';
+import { inr, shippingFeeForSubtotal } from '../utils/format';
 import { pushToast } from '../store/uiSlice';
 import LocationPicker from '../components/LocationPicker';
 
@@ -47,6 +47,10 @@ const CheckoutPage = () => {
     return map;
   }, [items]);
 
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const shippingFee = shippingFeeForSubtotal(subtotal);
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
   const place = async () => {
     if (!user) {
       navigate('/login?next=/checkout');
@@ -54,28 +58,28 @@ const CheckoutPage = () => {
     }
     setLoading(true);
     try {
-      const created = [];
-      for (const [shopId, shopItems] of Object.entries(grouped)) {
-        const res = await api.post('/orders', {
-          clientRequestId: `${checkoutAttemptId}-${shopId}`,
-          shopId,
-          items: shopItems.map((item) => ({ productId: item.productId, quantity: item.quantity })),
-          address: {
-            name: form.name,
-            phone: form.phone,
-            line1: form.line1,
-            area: form.area,
-            city: form.city,
-            pincode: form.pincode,
-            lat: location.lat,
-            lng: location.lng,
-          },
-          deliveryType: form.deliveryType,
-          paymentMethod: 'cod',
-          couponCode: coupon,
-        });
-        created.push(res.data.data.order);
-      }
+      const orders = Object.entries(grouped).map(([shopId, shopItems]) => ({
+        shopId,
+        items: shopItems.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+      }));
+      const res = await api.post('/orders/checkout', {
+        checkoutAttemptId,
+        orders,
+        address: {
+          name: form.name,
+          phone: form.phone,
+          line1: form.line1,
+          area: form.area,
+          city: form.city,
+          pincode: form.pincode,
+          lat: location.lat,
+          lng: location.lng,
+        },
+        deliveryType: form.deliveryType,
+        paymentMethod: 'cod',
+        couponCode: coupon,
+      });
+      const created = res.data.data.orders;
       dispatch(clearCart());
       navigate(`/orders/${created[0]._id}`, { state: { success: true } });
     } catch (error) {
@@ -85,14 +89,13 @@ const CheckoutPage = () => {
     }
   };
 
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const applyCoupon = async () => {
     try {
       const res = await api.get('/coupons/validate', { params: { code: coupon } });
       const offer = res.data.data.coupon;
       const nextDiscount = offer.discountType === 'percent'
         ? Math.min(subtotal * offer.discountValue / 100, subtotal)
-        : offer.discountValue;
+        : Math.min(offer.discountValue, subtotal);
       setDiscount(nextDiscount);
       setCouponMessage(`${offer.code} applied`);
     } catch (error) {
@@ -138,15 +141,27 @@ const CheckoutPage = () => {
       </form>
       <aside className="card h-fit p-5">
         <h2 className="text-lg">Order summary</h2>
-        <p className="mt-3 flex justify-between text-sm"><span>Items</span><span>{inr(subtotal)}</span></p>
+        <div className="mt-3 space-y-2">
+          {items.map((item) => (
+            <div key={item.productId} className="flex justify-between gap-3 text-xs">
+              <span className="min-w-0 text-ink/70">
+                <span className="block truncate">{item.name}</span>
+                <span>{item.quantity} × {inr(item.price)}</span>
+              </span>
+              <span className="shrink-0">{inr(item.price * item.quantity)}</span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 flex justify-between text-sm"><span>Items ({itemCount})</span><span>{inr(subtotal)}</span></p>
         <div className="mt-3 flex gap-2">
           <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Coupon code" />
           <button type="button" className="btn-outline whitespace-nowrap" onClick={applyCoupon}>Apply</button>
         </div>
         {couponMessage && <p className="mt-2 text-xs text-leaf">{couponMessage}</p>}
         {discount > 0 && <p className="mt-2 flex justify-between text-sm"><span>Discount</span><span>-{inr(discount)}</span></p>}
-        <p className="mt-2 flex justify-between text-sm font-semibold"><span>Total</span><span>{inr(subtotal - discount)}</span></p>
-        <p className="mt-1 text-xs text-ink/60">Delivery fees are added by each shop. Your order is tracked from confirmation to delivery.</p>
+        <p className="mt-2 flex justify-between text-sm"><span>Delivery (once per cart)</span><span>{shippingFee ? inr(shippingFee) : 'Free'}</span></p>
+        <p className="mt-2 flex justify-between text-sm font-semibold"><span>Total</span><span>{inr(subtotal + shippingFee - discount)}</span></p>
+        <p className="mt-1 text-xs text-ink/60">Free shipping on cart orders of ₹499 or more. Your order is tracked from confirmation to delivery.</p>
       </aside>
     </div>
   );

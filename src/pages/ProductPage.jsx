@@ -115,7 +115,6 @@ const ProductPage = () => {
     name: product.name,
     price: product.price,
     image: product.images?.[0],
-    shopName: shop.name,
     quantity: qty,
   };
 
@@ -123,11 +122,13 @@ const ProductPage = () => {
     <div className="container-pad py-8">
       <div className="grid gap-8 lg:grid-cols-2">
         <div>
-          <img src={product.images[active]} alt="" className="h-80 w-full rounded-3xl object-cover sm:h-[420px]" />
+          <div className="flex h-80 items-center justify-center overflow-hidden rounded-3xl bg-white p-3 sm:h-[420px]">
+            <img src={product.images[active]} alt={product.name} className="h-full w-full object-contain" />
+          </div>
           <div className="mt-3 flex gap-2">
             {product.images.map((image, index) => (
-              <button key={image} type="button" onClick={() => setActive(index)} className="h-16 w-16 overflow-hidden rounded-xl">
-                <img src={image} alt="" className="h-full w-full object-cover" />
+              <button key={image} type="button" onClick={() => setActive(index)} className="h-16 w-16 overflow-hidden rounded-xl bg-white p-1">
+                <img src={image} alt={`${product.name} view ${index + 1}`} className="h-full w-full object-contain" />
               </button>
             ))}
           </div>

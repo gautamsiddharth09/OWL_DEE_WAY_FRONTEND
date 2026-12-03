@@ -28,7 +28,6 @@ const ProductCard = ({ product, onWishlistChange }) => {
         name: product.name,
         price: product.price,
         image: product.images?.[0],
-        shopName: shop.name,
         quantity: 1,
       })
     );
@@ -61,11 +60,11 @@ const ProductCard = ({ product, onWishlistChange }) => {
 
   return (
     <Link to={`/product/${product._id}`} className="card group flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] overflow-hidden bg-beige">
+      <div className="relative aspect-[4/3] overflow-hidden bg-white p-2">
         <img
           src={product.images?.[0]}
           alt={product.name}
-          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          className="h-full w-full object-contain"
         />
         {discount > 0 && (
           <span className="absolute left-3 top-3 rounded-full bg-gold px-2 py-1 text-[11px] font-bold text-ink">
@@ -88,7 +87,6 @@ const ProductCard = ({ product, onWishlistChange }) => {
           <h3 className="line-clamp-2 text-sm font-semibold text-ink">{product.name}</h3>
           <Rating value={product.rating} />
         </div>
-        <p className="text-xs text-brown/70">{shop.name}</p>
         <div className="mt-auto flex items-end justify-between">
           <div>
             <p className="font-heading text-base font-bold text-brown">{inr(product.price)}</p>
