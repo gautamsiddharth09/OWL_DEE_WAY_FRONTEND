@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { ChevronDown, Heart, LogOut, ShoppingBag, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import BrandLogo from './BrandLogo';
 import SearchBar from './SearchBar';
@@ -15,7 +15,7 @@ const links = [
   { to: '/category/food', label: 'Food' },
   { to: '/category/gadgets', label: 'Gadgets' },
   { to: '/category/interior', label: 'Interior' },
-  { to: '/category/Others', label: 'Others' },
+  { to: '/search', label: 'All products' },
 ];
 
 const Navbar = () => {
@@ -24,6 +24,27 @@ const Navbar = () => {
   const language = useSelector((state) => state.ui.language);
   const [loggingOut, setLoggingOut] = useState(false);
   const dispatch = useDispatch();
+  const accountMenuRef = useRef(null);
+
+  useEffect(() => {
+    const closeAccountMenu = (event) => {
+      const menu = accountMenuRef.current;
+      if (menu && !menu.contains(event.target)) menu.open = false;
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape' && accountMenuRef.current?.open) {
+        accountMenuRef.current.open = false;
+        accountMenuRef.current.querySelector('summary')?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', closeAccountMenu);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeAccountMenu);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
 
   const signOut = async () => {
     setLoggingOut(true);
@@ -61,7 +82,7 @@ const Navbar = () => {
             )}
           </Link>
           {user ? (
-            <details className="group relative">
+            <details ref={accountMenuRef} className="group relative">
               <summary
                 className="flex cursor-pointer list-none items-center gap-1.5 rounded-xl px-2 py-2 transition hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-brown"
                 aria-label="Open account menu"

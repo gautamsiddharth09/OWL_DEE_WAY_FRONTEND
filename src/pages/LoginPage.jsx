@@ -136,7 +136,7 @@ const LoginPage = () => {
         finish(response.data.data.user);
       } else {
         const response = await api.post('/auth/register-customer', { mobileNumber });
-        finish(response.data.data.user, '/customer');
+        finish(response.data.data.user);
       }
     } catch (requestError) {
       setError(requestError.message);

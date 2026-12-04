@@ -50,10 +50,15 @@ const HomePage = () => {
     return () => window.clearInterval(intervalId);
   }, [heroImages.length]);
 
-  const section = (title, items) => (
+  const section = (title, items, seeMoreTo) => (
     <section className="container-pad mt-12">
       <div className="mb-4 flex items-end justify-between">
         <h2 className="text-2xl">{title}</h2>
+        {seeMoreTo && (
+          <Link to={seeMoreTo} className="inline-flex items-center gap-1 text-sm font-semibold text-brown hover:text-leaf">
+            See more <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {items?.map((product) => (
@@ -161,7 +166,7 @@ const HomePage = () => {
       )}
 
       {data && section('Popular near you', data.popular)}
-      {data && section('Recently added', data.newest)}
+      {data && section('Recently added', data.newest?.slice(0, 4), '/search?sort=newest')}
 
       
 <section className="container-pad mt-12 overflow-hidden rounded-3xl bg-brown p-8 text-cream sm:p-12">

@@ -22,6 +22,28 @@ const NotificationBell = ({ dark = false }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const triggerRef = useRef(null);
+  const popupRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const closeIfOutside = (event) => {
+      if (!popupRef.current?.contains(event.target)) setOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', closeIfOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeIfOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
 
   useEffect(() => {
     let active = true;
@@ -78,7 +100,7 @@ const NotificationBell = ({ dark = false }) => {
   if (!user) return null;
 
   return (
-    <div className="relative">
+    <div ref={popupRef} className="relative">
       <button
         ref={triggerRef}
         type="button"
@@ -102,12 +124,6 @@ const NotificationBell = ({ dark = false }) => {
           id="notification-menu"
           aria-label="Notifications"
           className="absolute right-0 top-full z-[60] mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#e9e6ed] bg-white text-[#211b27] shadow-xl sm:w-96"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              setOpen(false);
-              triggerRef.current?.focus();
-            }
-          }}
         >
           <header className="flex items-center justify-between gap-3 border-b border-[#f0eef3] px-4 py-3">
             <div>

@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import StoreLayout from './layouts/StoreLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import Protected from './components/Protected';
@@ -51,8 +52,45 @@ const adminLinks = [
   { to: '/admin/push-settings', label: 'Push settings' },
 ];
 
+const RouteScroll = () => {
+  const { pathname, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      return undefined;
+    }
+
+    const targetId = hash.slice(1);
+    let observer;
+    let timeoutId;
+    const scrollToTarget = () => {
+      const target = document.getElementById(targetId);
+      if (!target) return false;
+      target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      observer?.disconnect();
+      if (timeoutId) window.clearTimeout(timeoutId);
+      return true;
+    };
+
+    if (!scrollToTarget()) {
+      observer = new MutationObserver(scrollToTarget);
+      observer.observe(document.body, { childList: true, subtree: true });
+      timeoutId = window.setTimeout(() => observer.disconnect(), 5000);
+    }
+
+    return () => {
+      observer?.disconnect();
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
+  }, [pathname, hash]);
+
+  return null;
+};
+
 const App = () => (
   <WhatsAppChatProvider>
+    <RouteScroll />
     <AuthInitializer />
     <Routes>
       <Route path="/admin/login" element={<AdminLoginPage />} />
