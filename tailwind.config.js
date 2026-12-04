@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        brown: '#652B12',
-        gold: '#F2AC18',
-        cream: '#FFF8E5',
+        brown: '#5C2A12',
+        gold: '#E69D24',
+        cream: '#FDF6E7',
         leaf: '#4D9848',
         beige: '#F6E7BD',
         ink: '#29180F',

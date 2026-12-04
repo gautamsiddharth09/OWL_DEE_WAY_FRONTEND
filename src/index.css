@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --brown: #652b12;
-  --gold: #f2ac18;
-  --cream: #fff8e5;
+  --brown: #5c2a12;
+  --gold: #e69d24;
+  --cream: #fdf6e7;
   --leaf: #4d9848;
   --beige: #f6e7bd;
   --ink: #29180f;
@@ -66,43 +66,50 @@ textarea {
   display: none;
 }
 
-.customer-review-marquee {
-  animation: customer-review-marquee 38s linear infinite;
-}
-
-.customer-review-marquee:hover,
-.customer-review-marquee:focus-within {
-  animation-play-state: paused;
-}
-
 .announcement-bar {
   overflow: hidden;
-  border-bottom: 1px solid rgb(242 172 24 / 30%);
+  border-bottom: 1px solid rgb(230 157 36 / 30%);
   background: var(--brown);
-  color: var(--gold);
+  color: #f8d99a;
 }
 
 .announcement-marquee {
   overflow: hidden;
   white-space: nowrap;
+  padding: 0.1rem 0;
 }
 
 .announcement-track {
   display: flex;
   width: max-content;
-  animation: announcement-scroll 48s linear infinite;
+  animation: announcement-scroll 34s linear infinite;
 }
 
 .announcement-copy {
   flex: none;
-  padding: 0.65rem 0;
+  padding: 0.62rem 2rem;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
 }
 
 .announcement-static {
   display: none;
+}
+
+.review-card {
+  width: min(84vw, 360px);
+  min-height: 190px;
+}
+
+.review-marquee-track.is-animated {
+  animation: review-scroll 42s linear infinite;
+  will-change: transform;
+}
+
+.review-marquee:hover .review-marquee-track,
+.review-marquee:focus-within .review-marquee-track {
+  animation-play-state: paused;
 }
 
 .whatsapp-float {
@@ -136,13 +143,13 @@ textarea {
   }
 }
 
-@keyframes customer-review-marquee {
+@keyframes announcement-scroll {
   to {
     transform: translateX(-50%);
   }
 }
 
-@keyframes announcement-scroll {
+@keyframes review-scroll {
   to {
     transform: translateX(-50%);
   }
@@ -154,13 +161,21 @@ textarea {
   }
 
   .announcement-static {
-    display: block;
-    padding: 0.65rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1.25rem;
+    padding: 0.55rem 1rem;
     text-align: center;
     font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.5;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
+  }
+
+  .announcement-static span {
+    max-width: 100%;
+    white-space: normal;
   }
 
   .whatsapp-float,
@@ -168,11 +183,19 @@ textarea {
     animation: none;
   }
 
-  .customer-review-viewport {
-    overflow-x: auto;
+  .review-marquee-track.is-animated {
+    animation: none;
   }
 
-  .customer-review-marquee {
-    animation: none;
+  .review-marquee-track > ul[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .announcement-copy {
+    padding-right: 1rem;
+    padding-left: 1rem;
+    font-size: 0.65rem;
   }
 }

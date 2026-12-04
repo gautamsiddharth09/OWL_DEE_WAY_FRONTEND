@@ -35,7 +35,7 @@ const DashboardLayout = ({ links, title }) => {
     try {
       await api.post('/auth/logout');
       dispatch(logout());
-      navigate('/');
+      navigate(user?.role === 'admin' ? '/admin/login?signedOut=1' : '/', { replace: true });
     } catch (error) {
       dispatch(pushToast({ message: error.message }));
     } finally {

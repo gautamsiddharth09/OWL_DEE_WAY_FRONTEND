@@ -66,7 +66,7 @@ const WhatsAppChat = () => {
                 <WhatsAppMark />
               </span>
               <div>
-                <h2 id="whatsapp-chat-title" className="text-base font-semibold text-white">All The Way</h2>
+                <h2 id="whatsapp-chat-title" className="text-base font-semibold text-white">Owl Dee Way</h2>
                 <p className="mt-0.5 text-xs text-white/80">Typically replies within a few hours</p>
               </div>
             </div>

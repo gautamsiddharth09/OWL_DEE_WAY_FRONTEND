@@ -1,10 +1,11 @@
-import { Link, NavLink } from 'react-router-dom';
-import { ChevronDown, Heart, LogOut, ShoppingBag, UserRound } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { ChevronDown, Grid2X2, Heart, House, LogOut, ShoppingBag, Smartphone, UserRound, Utensils } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import BrandLogo from './BrandLogo';
 import SearchBar from './SearchBar';
 import LocationPicker from './LocationPicker';
+import UserAvatar from './UserAvatar';
 import { t } from '../utils/i18n';
 import api from '../services/api';
 import { logout } from '../store/authSlice';
@@ -12,10 +13,10 @@ import { pushToast } from '../store/uiSlice';
 import NotificationBell from './NotificationBell';
 
 const links = [
-  { to: '/category/food', label: 'Food' },
-  { to: '/category/gadgets', label: 'Gadgets' },
-  { to: '/category/interior', label: 'Interior' },
-  { to: '/search', label: 'All products' },
+  { to: '/category/food', label: 'Food', Icon: Utensils },
+  { to: '/category/gadgets', label: 'Gadgets', Icon: Smartphone },
+  { to: '/category/interior', label: 'Interior', Icon: House },
+  { to: '/search', label: 'All products', Icon: Grid2X2 },
 ];
 
 const Navbar = () => {
@@ -24,6 +25,7 @@ const Navbar = () => {
   const language = useSelector((state) => state.ui.language);
   const [loggingOut, setLoggingOut] = useState(false);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const accountMenuRef = useRef(null);
 
   useEffect(() => {
@@ -51,6 +53,7 @@ const Navbar = () => {
     try {
       await api.post('/auth/logout');
       dispatch(logout());
+      navigate(user?.role === 'admin' ? '/admin/login?signedOut=1' : '/', { replace: true });
     } catch (error) {
       dispatch(pushToast({ message: error.message }));
     } finally {
@@ -59,24 +62,24 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-beige bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-beige/80 bg-white/95 shadow-sm backdrop-blur">
       <div className="container-pad flex items-center gap-3 py-3">
         <BrandLogo />
         <div className="hidden lg:block">
           <LocationPicker />
         </div>
-        <div className="hidden flex-1 md:block">
+        <div className="hidden min-w-0 flex-1 lg:block">
           <SearchBar />
         </div>
-        <nav className="ml-auto flex items-center gap-3 text-sm font-semibold text-brown">
+        <nav className="ml-auto flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brown sm:gap-2">
           {user?.role === 'customer' && <NotificationBell />}
-          <Link to="/wishlist" className="hidden sm:block" aria-label="Wishlist">
+          <Link to="/wishlist" className="grid h-10 w-10 place-items-center rounded-xl transition hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-brown" aria-label="Wishlist">
             <Heart size={20} />
           </Link>
-          <Link to="/cart" className="relative" aria-label="Cart">
+          <Link to="/cart" className="relative grid h-10 w-10 place-items-center rounded-xl transition hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-brown" aria-label="Cart">
             <ShoppingBag size={20} />
             {cartCount > 0 && (
-              <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[10px] text-ink">
+              <span className="absolute right-0 top-0 grid h-5 min-w-5 -translate-y-1/4 translate-x-1/4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-white">
                 {cartCount}
               </span>
             )}
@@ -88,9 +91,7 @@ const Navbar = () => {
                 aria-label="Open account menu"
                 aria-haspopup="true"
               >
-                {user.avatar ? (
-                  <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
-                ) : <UserRound size={20} />}
+                <UserAvatar user={user} size="small" />
                 <span className="hidden max-w-28 truncate sm:inline">{user.name.split(' ')[0]}</span>
                 <ChevronDown size={14} className="hidden sm:block" />
               </summary>
@@ -105,31 +106,37 @@ const Navbar = () => {
               </div>
             </details>
           ) : (
-            <Link to="/login" className="flex items-center gap-1">
+            <Link to="/login" className="inline-flex items-center gap-1.5 rounded-xl bg-brown px-3 py-2 text-white transition hover:bg-[#45200f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown sm:px-4">
               <UserRound size={20} />
               <span className="hidden sm:inline">{t(language, 'login')}</span>
             </Link>
           )}
         </nav>
       </div>
-      <div className="container-pad hidden items-center gap-6 border-t border-beige py-2 text-sm font-medium md:flex">
-        {links.map((link) => (
+      <div className="container-pad hidden items-center gap-2 border-t border-beige/70 py-2 text-sm font-medium md:flex">
+        {links.map(({ to, label, Icon }) => (
           <NavLink
-            key={link.to}
-            to={link.to}
+            key={to}
+            to={to}
+            end={to === '/search'}
             className={({ isActive }) =>
-              `pb-1 ${isActive ? 'border-b-2 border-gold text-brown' : 'text-ink/70 hover:text-brown'}`
+              `inline-flex items-center gap-2 rounded-full px-3 py-2 transition ${
+                isActive ? 'bg-cream font-semibold text-brown' : 'text-ink/65 hover:bg-cream hover:text-brown'
+              }`
             }
           >
-            {link.label}
+            <Icon size={16} aria-hidden="true" />
+            {label}
           </NavLink>
         ))}
       </div>
-      <div className="container-pad pb-3 md:hidden">
-        <div className="mb-2">
+      <div className="container-pad flex flex-col gap-2 pb-3 md:flex-row md:items-center lg:hidden">
+        <div className="min-w-0 md:shrink-0">
           <LocationPicker compact />
         </div>
-        <SearchBar />
+        <div className="min-w-0 flex-1">
+          <SearchBar />
+        </div>
       </div>
     </header>
   );

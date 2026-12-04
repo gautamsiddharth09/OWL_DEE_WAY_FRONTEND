@@ -1,7 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Clock3, MapPinned, Store } from 'lucide-react';
+import {
+  ArrowRight,
+  Banknote,
+  BadgeCheck,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  MapPinned,
+  ShieldCheck,
+  Store,
+  Truck,
+  X,
+} from 'lucide-react';
 import api from '../services/api';
 import SearchBar from '../components/SearchBar';
 import LocationPicker from '../components/LocationPicker';
@@ -20,6 +33,8 @@ const HomePage = () => {
   const [reviews, setReviews] = useState([]);
   const [error, setError] = useState('');
   const [heroIndex, setHeroIndex] = useState(0);
+  const [selectedReview, setSelectedReview] = useState(null);
+  const reviewDialogRef = useRef(null);
 
   useEffect(() => {
     const load = async () => {
@@ -41,6 +56,9 @@ const HomePage = () => {
     ? data.heroImages
     : ['https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1200&q=85'];
   const activeHeroIndex = heroIndex % heroImages.length;
+  const averageReview = reviews.length
+    ? reviews.reduce((total, review) => total + Number(review.rating || 0), 0) / reviews.length
+    : 0;
 
   useEffect(() => {
     if (heroImages.length < 2) return undefined;
@@ -49,6 +67,11 @@ const HomePage = () => {
     }, 4500);
     return () => window.clearInterval(intervalId);
   }, [heroImages.length]);
+
+  useEffect(() => {
+    const dialog = reviewDialogRef.current;
+    if (selectedReview && dialog && !dialog.open) dialog.showModal();
+  }, [selectedReview]);
 
   const section = (title, items, seeMoreTo) => (
     <section className="container-pad mt-12">
@@ -71,56 +94,58 @@ const HomePage = () => {
   return (
     <div>
       <section className="bg-cream">
-        <div className="container-pad grid items-center gap-8 py-10 lg:grid-cols-2">
-          <div>
+        <div className="container-pad grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-8">
+          <div className="max-w-xl">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{t(language, 'tagline')}</p>
-            <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">{t(language, 'hero')}</h1>
-            <p className="mt-4 max-w-lg text-ink/70">
+            <h1 className="mt-3 text-4xl leading-[1.12] sm:text-5xl lg:text-5xl">{t(language, 'hero')}</h1>
+            <p className="mt-4 max-w-lg text-base leading-7 text-ink/70">
               Food, gadgets and interiors from trusted shops near you in {location.city || 'your area'}. Direct from local sellers, without extra hops.
             </p>
             <div className="mt-6 space-y-3">
-              <div className="rounded-2xl bg-white p-3 shadow-soft">
+              <div className="rounded-2xl border border-beige/80 bg-white p-3 shadow-soft">
                 <LocationPicker />
               </div>
               <SearchBar large />
             </div>
           </div>
-          <div className="relative h-72 overflow-hidden rounded-3xl shadow-card sm:h-96">
+          <div className="relative h-56 overflow-hidden rounded-3xl bg-[#f7efe0] shadow-card sm:h-[340px] lg:h-96">
             {heroImages.map((image, index) => (
               <img
                 key={`${image}-${index}`}
                 src={image}
-                alt={`Featured collection ${index + 1}`}
+                alt={`Featured local collection ${index + 1}`}
                 aria-hidden={index !== activeHeroIndex}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${index === activeHeroIndex ? 'opacity-100' : 'opacity-0'}`}
+                className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-1000 ease-in-out ${
+                  index === activeHeroIndex ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
+                }`}
               />
             ))}
             {heroImages.length > 1 && (
               <>
                 <button
                   type="button"
-                  aria-label="Previous hero image"
-                  className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-brown shadow"
+                  aria-label="Previous featured image"
+                  className="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brown shadow transition hover:bg-white"
                   onClick={() => setHeroIndex((activeHeroIndex - 1 + heroImages.length) % heroImages.length)}
                 >
-                  <ChevronLeft size={20} />
+                  <ChevronLeft size={19} />
                 </button>
                 <button
                   type="button"
-                  aria-label="Next hero image"
-                  className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-brown shadow"
+                  aria-label="Next featured image"
+                  className="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brown shadow transition hover:bg-white"
                   onClick={() => setHeroIndex((activeHeroIndex + 1) % heroImages.length)}
                 >
-                  <ChevronRight size={20} />
+                  <ChevronRight size={19} />
                 </button>
-                <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+                <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
                   {heroImages.map((image, index) => (
                     <button
                       key={`indicator-${image}-${index}`}
                       type="button"
-                      aria-label={`Show hero image ${index + 1}`}
+                      aria-label={`Show featured image ${index + 1}`}
                       aria-current={index === activeHeroIndex}
-                      className={`h-2.5 rounded-full transition-all ${index === activeHeroIndex ? 'w-6 bg-white' : 'w-2.5 bg-white/60'}`}
+                      className={`h-2.5 rounded-full transition-all ${index === activeHeroIndex ? 'w-6 bg-white' : 'w-2.5 bg-white/65'}`}
                       onClick={() => setHeroIndex(index)}
                     />
                   ))}
@@ -168,100 +193,129 @@ const HomePage = () => {
       {data && section('Popular near you', data.popular)}
       {data && section('Recently added', data.newest?.slice(0, 4), '/search?sort=newest')}
 
-      
-<section className="container-pad mt-12 overflow-hidden rounded-3xl bg-brown p-8 text-cream sm:p-12">
-  <p className="text-gold">Fast & Reliable Delivery</p>
-  <h2 className="mt-2 text-3xl text-cream">
-    Your order, our responsibility.
-  </h2>
-  <p className="mt-3 max-w-xl text-beige">
-    From sourcing products from trusted local shops to delivering them
-    to your doorstep, OWL DEE WAY handles everything. Food, gadgets
-    and interior products, all in one place.
-  </p>
-</section>
-
-<section className="container-pad mt-12">
-  <h2 className="mb-4 text-2xl">How it works</h2>
-  <div className="grid gap-4 md:grid-cols-4">
-    {[
-      {
-        icon: MapPinned,
-        title: 'Choose your area',
-        text: 'Enter your location to explore products available for delivery in your area.',
-      },
-      {
-        icon: Store,
-        title: 'Explore products',
-        text: 'Discover food, gadgets, interior products and more, all from OWL DEE WAY.',
-      },
-      {
-        icon: Clock3,
-        title: 'Place your order',
-        text: 'Order directly from OWL DEE WAY and pay online or choose Cash on Delivery where available.',
-      },
-      {
-        icon: CheckCircle2,
-        title: 'Delivered to your door',
-        text: 'We manage sourcing, order processing and delivery to bring your products right to your doorstep.',
-      },
-    ].map((step) => (
-      <div key={step.title} className="card p-5">
-        <step.icon className="text-gold" />
-        <h3 className="mt-3 text-base">{step.title}</h3>
-        <p className="mt-1 text-sm text-ink/70">{step.text}</p>
-      </div>
-    ))}
-  </div>
-</section>
-
-      <section className="mt-12 bg-[#fbf2dc] py-8 sm:py-10" aria-label="Customer reviews">
-        <div className="container-pad mb-5 flex flex-wrap items-end justify-between gap-3">
+      <section className="container-pad mt-14">
+        <div className="grid gap-8 overflow-hidden rounded-3xl bg-brown p-6 text-cream shadow-card sm:p-9 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:p-11">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Kind words from our customers</p>
-            <h2 className="mt-1 text-2xl">Customer reviews</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Fast & reliable delivery</p>
+            <h2 className="mt-2 text-3xl leading-tight text-cream sm:text-4xl">Your order, our responsibility.</h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-beige">
+              From trusted neighborhood shops to your doorstep, OWL DEE WAY makes local shopping easy.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { icon: Truck, title: 'Same-day local delivery', text: 'Quick delivery from shops near you.' },
+              { icon: BadgeCheck, title: 'Verified neighborhood shops', text: 'Discover trusted local sellers.' },
+              { icon: Banknote, title: 'COD & easy support', text: 'Simple checkout and helpful support.' },
+            ].map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.07] p-4">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-gold/15 text-gold">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 text-sm font-bold leading-5 text-cream">{title}</h3>
+                <p className="mt-1 text-xs leading-5 text-beige/80">{text}</p>
+              </div>
+            ))}
           </div>
         </div>
+      </section>
+
+      <section className="container-pad mt-14">
+        <h2 className="mb-5 text-2xl">How it works</h2>
+        <div className="grid gap-4 md:grid-cols-4">
+          {[
+            {
+              icon: MapPinned,
+              title: 'Choose your area',
+              text: 'Enter your location to explore products available for delivery in your area.',
+            },
+            {
+              icon: Store,
+              title: 'Explore products',
+              text: 'Discover food, gadgets, interior products and more, all from OWL DEE WAY.',
+            },
+            {
+              icon: Clock3,
+              title: 'Place your order',
+              text: 'Order directly from OWL DEE WAY and pay online or choose Cash on Delivery where available.',
+            },
+            {
+              icon: CheckCircle2,
+              title: 'Delivered to your door',
+              text: 'We manage sourcing, order processing and delivery to bring your products right to your doorstep.',
+            },
+          ].map((step) => (
+            <div key={step.title} className="card p-5">
+              <step.icon className="text-gold" />
+              <h3 className="mt-3 text-base">{step.title}</h3>
+              <p className="mt-1 text-sm text-ink/70">{step.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14 bg-[#f8efdc] py-9 sm:py-12" aria-label="Customer reviews">
+        <div className="container-pad mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Kind words from our customers</p>
+            <h2 className="mt-1 text-2xl sm:text-3xl">Local love, delivered.</h2>
+          </div>
+          {reviews.length > 0 && (
+            <div className="flex items-center gap-3 rounded-2xl border border-beige bg-white px-4 py-3 shadow-soft">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-cream text-gold">
+                <ShieldCheck size={21} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="flex items-center gap-1 text-sm font-bold text-brown">
+                  <Rating value={averageReview} /> <span className="text-ink/45">/ 5</span>
+                </p>
+                <p className="mt-0.5 text-[11px] text-ink/60">From {reviews.length} recent customer reviews</p>
+              </div>
+            </div>
+          )}
+        </div>
         {reviews.length > 0 ? (
-          <div className="customer-review-viewport overflow-hidden">
-            <div className="customer-review-marquee flex w-max">
-              {[0, 1].map((copy) => (
-                <ul
-                  key={copy}
-                  className="flex shrink-0 gap-4 pr-4"
-                  aria-hidden={copy === 1}
-                >
-                  {reviews.map((review) => (
-                    <li key={`${copy}-${review._id}`} className="w-[320px] sm:w-[400px]">
-                      <article className="flex h-full items-center gap-3 rounded-2xl border border-beige bg-white px-4 py-3 shadow-soft">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="max-w-32 truncate text-sm font-bold text-brown">
-                              {review.customer?.name || 'Customer'}
-                            </p>
+          <div className="container-pad">
+            <div className="review-marquee overflow-hidden" role="region" aria-label="Customer reviews">
+              <div className={`review-marquee-track flex w-max ${reviews.length > 1 ? 'is-animated' : ''}`}>
+                {[0, ...(reviews.length > 1 ? [1] : [])].map((copy) => (
+                  <ul
+                    key={copy}
+                    className="flex shrink-0 gap-4 pr-4"
+                    aria-hidden={copy === 1 ? 'true' : undefined}
+                  >
+                    {reviews.slice(0, 6).map((review) => (
+                      <li key={`${copy}-${review._id}`} className="review-card shrink-0">
+                        <button
+                          type="button"
+                          tabIndex={copy === 1 ? -1 : undefined}
+                          onClick={() => setSelectedReview(review)}
+                          aria-label={`Read full review by ${review.customer?.name || 'Customer'}`}
+                          className="flex h-full w-full flex-col rounded-2xl border border-beige bg-white p-5 text-left shadow-soft transition hover:-translate-y-1 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
+                        >
+                          <span className="flex w-full items-center justify-between gap-3">
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-bold text-brown">
+                                {review.customer?.name || 'Customer'}
+                              </span>
+                              {review.verifiedPurchase && (
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#edf6eb] px-2 py-1 text-[10px] font-semibold text-leaf">
+                                  <BadgeCheck size={12} aria-hidden="true" /> Verified purchase
+                                </span>
+                              )}
+                            </span>
                             <Rating value={review.rating} />
-                          </div>
-                          <p className="mt-1 truncate text-sm text-ink/75" title={review.comment || ''}>
-                            {review.comment || 'Shared a rating for their OWL DEE WAY experience.'}
-                          </p>
-                        </div>
-                        {review.verifiedPurchase && (
-                          <span className="shrink-0 rounded-full bg-[#edf6eb] px-2 py-1 text-[10px] font-semibold text-leaf">
-                            Verified
                           </span>
-                        )}
-                        {review.images?.[0] && (
-                          <img
-                            src={review.images[0]}
-                            alt="Photo shared with customer review"
-                            className="h-9 w-9 shrink-0 rounded-lg object-cover"
-                          />
-                        )}
-                      </article>
-                    </li>
-                  ))}
-                </ul>
-              ))}
+                          <span className="mt-4 line-clamp-3 w-full text-sm leading-6 text-ink/75">
+                            “{review.comment || 'Shared a rating for their OWL DEE WAY experience.'}”
+                          </span>
+                          <span className="mt-auto pt-3 text-xs font-semibold text-brown/70">Read full review →</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
             </div>
           </div>
         ) : (
@@ -288,6 +342,57 @@ const HomePage = () => {
           </div>
         )}
       </section>
+
+      {selectedReview && (
+        <dialog
+          ref={reviewDialogRef}
+          className="max-h-[85vh] w-[min(92vw,36rem)] overflow-y-auto rounded-3xl border-0 bg-white p-0 shadow-2xl backdrop:bg-black/50"
+          aria-label="Full customer review"
+          onClose={() => setSelectedReview(null)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}
+        >
+          <article className="p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl">{selectedReview.customer?.name || 'Customer'}</h2>
+                {selectedReview.verifiedPurchase && (
+                  <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#edf6eb] px-2.5 py-1 text-xs font-semibold text-leaf">
+                    <BadgeCheck size={14} aria-hidden="true" /> Verified purchase
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => reviewDialogRef.current?.close()}
+                aria-label="Close review"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-brown transition hover:bg-beige focus-visible:outline focus-visible:outline-2 focus-visible:outline-brown"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="mt-4">
+              <Rating value={selectedReview.rating} size={16} />
+            </div>
+            <p className="mt-5 whitespace-pre-wrap break-words text-sm leading-7 text-ink/80">
+              {selectedReview.comment || 'Shared a rating for their OWL DEE WAY experience.'}
+            </p>
+            {selectedReview.images?.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                {selectedReview.images.map((image, index) => (
+                  <img
+                    key={`${image}-${index}`}
+                    src={image}
+                    alt={`Photo shared with review ${index + 1}`}
+                    className="h-24 w-24 rounded-xl object-cover"
+                  />
+                ))}
+              </div>
+            )}
+          </article>
+        </dialog>
+      )}
 
     </div>
   );

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Instagram, Mail, Phone } from 'lucide-react';
+import { Banknote, Instagram, Mail, Phone, ShieldCheck, Truck } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 const footerLinkClass = 'transition-colors hover:text-gold hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold';
@@ -40,8 +40,15 @@ const Footer = () => (
         </div>
       </div>
     </div>
-    <div className="border-t border-white/10 py-4 text-center text-xs text-beige">
-      © {new Date().getFullYear()} OWL DEE WAY. All rights reserved.
+    <div className="border-t border-white/10">
+      <div className="container-pad flex flex-col gap-4 py-4 text-center text-xs text-beige sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <p>© 2026 OWL DEE WAY. All rights reserved.</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-end">
+          <span className="inline-flex items-center gap-1.5"><ShieldCheck size={15} className="text-gold" /> Secure checkout</span>
+          <span className="inline-flex items-center gap-1.5"><Banknote size={15} className="text-gold" /> Cash on delivery</span>
+          <span className="inline-flex items-center gap-1.5"><Truck size={15} className="text-gold" /> Same-day delivery</span>
+        </div>
+      </div>
     </div>
   </footer>
 );

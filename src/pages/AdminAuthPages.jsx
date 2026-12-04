@@ -63,6 +63,11 @@ export const AdminLoginPage = () => {
 
   return (
     <AdminAuthCard title="Admin sign in" description="Sign in with your administrator email and password.">
+      {params.get('signedOut') === '1' && (
+        <p className="mt-5 rounded-xl border border-leaf/20 bg-[#edf6eb] px-4 py-3 text-sm font-medium text-leaf" role="status">
+          You have been signed out securely.
+        </p>
+      )}
       <form className="mt-7 space-y-4" onSubmit={submit}>
         <div>
           <label htmlFor="admin-email" className="mb-2 block text-sm font-semibold text-ink">Admin email</label>

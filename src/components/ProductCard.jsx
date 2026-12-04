@@ -62,15 +62,15 @@ const ProductCard = ({ product, onWishlistChange }) => {
   };
 
   return (
-    <Link to={`/product/${product._id}`} className="card group flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] overflow-hidden bg-white p-2">
+    <Link to={`/product/${product._id}`} className="card group flex h-full flex-col overflow-hidden border border-beige/70 transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+      <div className="relative aspect-[4/3] overflow-hidden bg-[#faf8f3] p-3">
         <img
           src={product.images?.[0]}
           alt={product.name}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
         />
         {discount > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-gold px-2 py-1 text-[11px] font-bold text-ink">
+          <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold tracking-wide text-white shadow-sm">
             {discount}% OFF
           </span>
         )}
@@ -85,24 +85,28 @@ const ProductCard = ({ product, onWishlistChange }) => {
           <Heart size={16} fill={isWishlisted ? 'currentColor' : 'none'} />
         </button>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 text-sm font-semibold text-ink">{product.name}</h3>
-          <Rating value={product.rating} />
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+        <div className="flex min-h-10 items-start justify-between gap-2">
+          <h3 className="line-clamp-2 min-w-0 text-sm font-semibold leading-5 text-ink">{product.name}</h3>
+          {Number(product.reviewCount) > 0 ? (
+            <Rating value={product.rating} />
+          ) : (
+            <span className="shrink-0 rounded-full bg-[#f7edda] px-2 py-1 text-[10px] font-semibold text-brown">New</span>
+          )}
         </div>
-        <div className="mt-auto flex items-end justify-between">
+        <div className="mt-auto flex min-h-12 items-end justify-between gap-2">
           <div>
             <p className="font-heading text-base font-bold text-brown">{inr(product.price)}</p>
             {product.mrp > product.price && (
               <p className="text-xs text-brown/40 line-through">{inr(product.mrp)}</p>
             )}
           </div>
-          <button type="button" onClick={add} className="btn-primary px-3 py-2 text-xs">
+          <button type="button" onClick={add} className="btn-primary shrink-0 px-3 py-2 text-xs">
             <ShoppingBag size={14} />
             Add
           </button>
         </div>
-        <p className={`text-[11px] font-medium ${product.stock > 0 ? 'text-leaf' : 'text-red-600'}`}>
+        <p className={`min-h-4 text-[11px] font-medium ${product.stock > 0 ? 'text-leaf' : 'text-red-600'}`}>
           {product.stock > 0 ? 'In stock · Local delivery' : 'Currently unavailable'}
         </p>
       </div>

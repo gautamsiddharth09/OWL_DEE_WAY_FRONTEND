@@ -5,6 +5,7 @@ import { logout } from '../store/authSlice';
 import { setLanguage } from '../store/uiSlice';
 import api from '../services/api';
 import { pushToast } from '../store/uiSlice';
+import UserAvatar from '../components/UserAvatar';
 
 const AccountPage = () => {
   const user = useSelector((state) => state.auth.user);
@@ -32,7 +33,7 @@ const AccountPage = () => {
     try {
       await api.post('/auth/logout');
       dispatch(logout());
-      navigate('/');
+      navigate(user?.role === 'admin' ? '/admin/login?signedOut=1' : '/', { replace: true });
     } catch (error) {
       dispatch(pushToast({ message: error.message }));
     } finally {
@@ -44,9 +45,7 @@ const AccountPage = () => {
     <div className="container-pad max-w-xl space-y-4 py-10">
       <h1 className="text-3xl">My Profile</h1>
       <div className="card flex items-center gap-4 p-5">
-        {user.avatar ? (
-          <img src={user.avatar} alt="" className="h-14 w-14 rounded-full object-cover" />
-        ) : <span className="grid h-14 w-14 place-items-center rounded-full bg-beige text-brown"><span className="text-xl font-bold">{user.name?.charAt(0)?.toUpperCase()}</span></span>}
+        <UserAvatar user={user} size="large" />
         <div className="min-w-0">
           <p className="truncate font-semibold text-brown">{user.name}</p>
           <p className="truncate text-sm text-ink/65">{user.email}</p>
