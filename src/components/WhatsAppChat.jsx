@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useWhatsAppChat } from '../contexts/WhatsAppChatContext';
 import { createWhatsAppUrl } from '../utils/whatsapp';
 
-const welcomeMessage = 'Hello! Welcome to All The Way. How can we help you today?';
+const welcomeMessage = 'Hello OWL DEE WAY Team! 👋\n\nI\'m interested in your products and would like to know more. Could you please assist me?';
 
 const WhatsAppMark = () => (
   <svg aria-hidden="true" viewBox="0 0 32 32" className="h-7 w-7 fill-current">
