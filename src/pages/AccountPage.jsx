@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { logout } from '../store/authSlice';
 import { setLanguage } from '../store/uiSlice';
 import api from '../services/api';
+import { pushToast } from '../store/uiSlice';
 
 const AccountPage = () => {
   const user = useSelector((state) => state.auth.user);
@@ -11,6 +12,7 @@ const AccountPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [referral, setReferral] = useState(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   useEffect(() => {
     if (user) api.get('/referral').then((res) => setReferral(res.data.data)).catch(() => {});
   }, [user]);
@@ -19,16 +21,38 @@ const AccountPage = () => {
     return (
       <div className="container-pad py-16 text-center">
         <h1>Your account</h1>
-        <p className="mt-2 text-sm">Login with mobile OTP to track orders, save addresses and write reviews.</p>
+        <p className="mt-2 text-sm">Sign in to manage your profile, track orders and save favourites.</p>
         <Link to="/login" className="btn-primary mt-4">Login</Link>
       </div>
     );
   }
 
+  const signOut = async () => {
+    setLoggingOut(true);
+    try {
+      await api.post('/auth/logout');
+      dispatch(logout());
+      navigate('/');
+    } catch (error) {
+      dispatch(pushToast({ message: error.message }));
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   return (
     <div className="container-pad max-w-xl space-y-4 py-10">
-      <h1 className="text-3xl">{user.name}</h1>
-      <p className="text-sm text-ink/70">{user.phone} · {user.role === 'admin' ? 'admin' : 'user'}</p>
+      <h1 className="text-3xl">My Profile</h1>
+      <div className="card flex items-center gap-4 p-5">
+        {user.avatar ? (
+          <img src={user.avatar} alt="" className="h-14 w-14 rounded-full object-cover" />
+        ) : <span className="grid h-14 w-14 place-items-center rounded-full bg-beige text-brown"><span className="text-xl font-bold">{user.name?.charAt(0)?.toUpperCase()}</span></span>}
+        <div className="min-w-0">
+          <p className="truncate font-semibold text-brown">{user.name}</p>
+          <p className="truncate text-sm text-ink/65">{user.email}</p>
+          <p className="mt-0.5 text-xs capitalize text-ink/45">{user.role}</p>
+        </div>
+      </div>
       {referral && (
         <div className="card p-4">
           <p className="text-sm font-semibold">Referral code: {referral.code}</p>
@@ -37,7 +61,7 @@ const AccountPage = () => {
       )}
       <div className="card divide-y divide-beige">
         {user.role === 'admin' ? (
-          <Link className="block p-4" to="/admin">Admin dashboard</Link>
+          <Link className="block p-4" to="/admin/dashboard">Admin dashboard</Link>
         ) : (
           <>
             <Link className="block p-4" to="/customer">User dashboard</Link>
@@ -53,12 +77,10 @@ const AccountPage = () => {
       </div>
       <button
         className="btn-outline"
-        onClick={() => {
-          dispatch(logout());
-          navigate('/');
-        }}
+        onClick={signOut}
+        disabled={loggingOut}
       >
-        Logout
+        {loggingOut ? 'Signing out…' : 'Logout'}
       </button>
     </div>
   );

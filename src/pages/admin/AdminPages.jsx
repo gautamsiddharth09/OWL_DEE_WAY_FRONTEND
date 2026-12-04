@@ -53,31 +53,22 @@ const categoryProductFields = {
 
 export const AdminHome = () => {
   const user = useSelector((state) => state.auth.user);
+  const notes = useSelector((state) => state.ui.notifications);
   const [data, setData] = useState(null);
-  const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notificationError, setNotificationError] = useState('');
 
   useEffect(() => {
     let active = true;
     const load = async () => {
-      const [dashboardResult, notificationsResult] = await Promise.allSettled([
-        api.get('/admin/dashboard'),
-        api.get('/notifications'),
-      ]);
-      if (!active) return;
-      if (dashboardResult.status === 'fulfilled') {
-        setData(dashboardResult.value.data.data);
-      } else {
-        setError(dashboardResult.reason.message);
+      try {
+        const response = await api.get('/admin/dashboard');
+        if (active) setData(response.data.data);
+      } catch (requestError) {
+        if (active) setError(requestError.message);
+      } finally {
+        if (active) setLoading(false);
       }
-      if (notificationsResult.status === 'fulfilled') {
-        setNotes(notificationsResult.value.data.data.items);
-      } else {
-        setNotificationError(notificationsResult.reason.message);
-      }
-      setLoading(false);
     };
     load();
     return () => { active = false; };
@@ -86,8 +77,10 @@ export const AdminHome = () => {
   const stats = data ? [
     { label: 'Total orders', value: data.totalOrders, note: 'All-time orders', icon: ClipboardList, color: 'bg-[#f0ebff] text-[#7755c4]' },
     { label: "Today's sales", value: inr(data.dailySales), note: 'Delivered today', icon: DollarSign, color: 'bg-[#e6f7ef] text-[#2b9461]' },
-    { label: 'Monthly revenue', value: inr(data.monthlyRevenue), note: 'Delivered this month', icon: TrendingUp, color: 'bg-[#fff3df] text-[#d68b1f]' },
+    { label: 'Total revenue', value: inr(data.totalRevenue), note: 'All-time delivered orders', icon: TrendingUp, color: 'bg-[#fff3df] text-[#d68b1f]' },
+    { label: 'Monthly revenue', value: inr(data.monthlyRevenue), note: 'Delivered this month', icon: DollarSign, color: 'bg-[#e6f7ef] text-[#2b9461]' },
     { label: 'Customers', value: data.activeCustomers, note: 'Registered customers', icon: Users, color: 'bg-[#e8f4ff] text-[#4387c7]' },
+    { label: 'Total products', value: data.products, note: 'Approved products', icon: Package, color: 'bg-[#f0ebff] text-[#7755c4]' },
     { label: 'Cancelled orders', value: data.cancelledOrders, note: 'Requires monitoring', icon: CircleAlert, color: 'bg-[#fff0ef] text-[#d9655c]' },
   ] : [];
   const categoryNames = { food: 'Food & Bakery', gadgets: 'Gadgets', interior: 'Home & Interior' };
@@ -206,14 +199,13 @@ export const AdminHome = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Link to="/admin/notifications" className="rounded-lg border border-[#e7e2d9] px-2.5 py-1.5 text-[10px] font-semibold text-[#795a27] transition hover:bg-[#fff8e9]">
-                    Notification settings
+                    View all notifications
                   </Link>
                   <span className="rounded-full bg-[#f5f3f8] px-2 py-1 text-[10px] font-semibold text-[#726b79]">{notes.length}</span>
                 </div>
               </div>
               <div className="divide-y divide-[#f1eff4] px-5">
-                {notificationError && <p className="py-4 text-xs text-red-700">{notificationError}</p>}
-                {!notificationError && notes.length === 0 && <p className="py-8 text-center text-xs text-[#8d8794]">You’re all caught up.</p>}
+                {notes.length === 0 && <p className="py-8 text-center text-xs text-[#8d8794]">You’re all caught up.</p>}
                 {notes.slice(0, 5).map((note) => (
                   <div key={note._id} className="flex gap-3 py-3.5">
                     <span className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${note.isRead ? 'bg-[#d5d1da]' : 'bg-[#e8a82f]'}`} />

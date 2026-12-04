@@ -70,6 +70,21 @@ const CustomerHome = () => {
         </Link>
       </section>
 
+      <section className="card grid gap-4 p-4 sm:grid-cols-3 sm:p-5" aria-label="Customer profile">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Email</p>
+          <p className="mt-1 truncate text-sm font-medium text-brown">{user?.email || '—'}</p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Mobile number</p>
+          <p className="mt-1 truncate text-sm font-medium text-brown">{user?.mobileNumber || user?.phone || '—'}</p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Customer ID</p>
+          <p className="mt-1 truncate text-sm font-medium text-brown">{user?.customerId || '—'}</p>
+        </div>
+      </section>
+
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       <section className="grid gap-3 sm:grid-cols-3">

@@ -10,13 +10,15 @@ import { inr, orderStatusOf } from '../utils/format';
 import { addToCart } from '../store/cartSlice';
 import { updateUser } from '../store/authSlice';
 import { pushToast } from '../store/uiSlice';
+import { useWhatsAppChat } from '../contexts/WhatsAppChatContext';
 
 const ProductPage = () => {
   const { id } = useParams();
   const location = useSelector((state) => state.location);
-  const { token, user } = useSelector((state) => state.auth);
+  const user = useSelector((state) => state.auth.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { setCurrentProduct } = useWhatsAppChat();
   const [data, setData] = useState(null);
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
@@ -30,6 +32,20 @@ const ProductPage = () => {
       .get(`/products/${id}`, { params: { lat: location.lat, lng: location.lng } })
       .then((res) => setData(res.data.data));
   }, [id, location.lat, location.lng]);
+
+  useEffect(() => {
+    const product = data?.product;
+    if (!product || String(product._id) !== String(id)) {
+      setCurrentProduct(null);
+      return undefined;
+    }
+
+    setCurrentProduct({
+      name: product.name,
+      url: window.location.href,
+    });
+    return () => setCurrentProduct(null);
+  }, [data?.product, id, setCurrentProduct]);
 
   useEffect(() => {
     let activeRequest = true;
@@ -192,8 +208,7 @@ const ProductPage = () => {
               aria-label={user?.wishlist?.some((item) => String(item?._id || item) === String(product._id)) ? 'Remove from wishlist' : 'Add to wishlist'}
               aria-pressed={Boolean(user?.wishlist?.some((item) => String(item?._id || item) === String(product._id)))}
               onClick={async () => {
-                if (!token) {
-                  dispatch(pushToast({ message: 'Login to save wishlist items' }));
+                if (!user) {
                   navigate(`/login?next=${encodeURIComponent(`/product/${product._id}`)}`);
                   return;
                 }

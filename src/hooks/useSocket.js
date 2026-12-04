@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { io } from 'socket.io-client';
-import { prependNotification, pushToast } from '../store/uiSlice';
+import api from '../services/api';
+import { prependNotification, pushToast, setNotifications } from '../store/uiSlice';
 
 let socket;
 
@@ -25,8 +26,8 @@ const useSocket = () => {
     if (!user) return undefined;
     socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
       transports: ['websocket', 'polling'],
+      withCredentials: true,
     });
-    socket.emit('join', { userId: user.id, role: user.role });
 
     socket.on('notification', (payload) => {
       dispatch(prependNotification(payload));
@@ -35,15 +36,22 @@ const useSocket = () => {
       }
     });
 
+    socket.on('connect', async () => {
+      try {
+        const response = await api.get('/notifications');
+        dispatch(setNotifications(response.data.data));
+      } catch (error) {
+        console.error(`Could not refresh notifications after socket connection: ${error.message}`);
+      }
+    });
+
     socket.on('new-order', (payload) => {
       if (payload.playSound) playAlert();
-      if (!(user.role === 'admin' && window.__odwFcmRegistered && payload.event)) {
-        dispatch(pushToast({ type: 'success', message: payload.title }));
-      }
     });
 
     return () => {
       socket.disconnect();
+      socket = undefined;
     };
   }, [user, dispatch]);
 };

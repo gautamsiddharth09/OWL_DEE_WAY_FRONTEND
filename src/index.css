@@ -75,13 +75,99 @@ textarea {
   animation-play-state: paused;
 }
 
+.announcement-bar {
+  overflow: hidden;
+  border-bottom: 1px solid rgb(242 172 24 / 30%);
+  background: var(--brown);
+  color: var(--gold);
+}
+
+.announcement-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.announcement-track {
+  display: flex;
+  width: max-content;
+  animation: announcement-scroll 48s linear infinite;
+}
+
+.announcement-copy {
+  flex: none;
+  padding: 0.65rem 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.announcement-static {
+  display: none;
+}
+
+.whatsapp-float {
+  animation: whatsapp-pulse 3s ease-in-out infinite;
+}
+
+.whatsapp-popup {
+  animation: whatsapp-popup-in 180ms ease-out both;
+}
+
+@keyframes whatsapp-pulse {
+  0%,
+  100% {
+    box-shadow: 0 8px 20px rgb(37 211 102 / 22%);
+  }
+
+  50% {
+    box-shadow: 0 8px 25px rgb(37 211 102 / 38%);
+  }
+}
+
+@keyframes whatsapp-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes customer-review-marquee {
   to {
     transform: translateX(-50%);
   }
 }
 
+@keyframes announcement-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .announcement-marquee {
+    display: none;
+  }
+
+  .announcement-static {
+    display: block;
+    padding: 0.65rem 1rem;
+    text-align: center;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+  }
+
+  .whatsapp-float,
+  .whatsapp-popup {
+    animation: none;
+  }
+
   .customer-review-viewport {
     overflow-x: auto;
   }

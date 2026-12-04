@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import Rating from './Rating';
@@ -11,7 +11,9 @@ import api from '../services/api';
 
 const ProductCard = ({ product, onWishlistChange }) => {
   const dispatch = useDispatch();
-  const { token, user } = useSelector((state) => state.auth);
+  const user = useSelector((state) => state.auth.user);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const shop = product.shop || {};
   const isWishlisted = user?.wishlist?.some((id) => String(id?._id || id) === String(product._id)) || false;
@@ -37,8 +39,9 @@ const ProductCard = ({ product, onWishlistChange }) => {
   const wish = async (event) => {
     event.preventDefault();
     event.stopPropagation();
-    if (!token) {
-      dispatch(pushToast({ message: 'Login to save wishlist items' }));
+    if (!user) {
+      const next = `${location.pathname}${location.search}${location.hash}`;
+      navigate(`/login?next=${encodeURIComponent(next)}`);
       return;
     }
     setWishlistLoading(true);

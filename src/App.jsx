@@ -26,6 +26,13 @@ import { AdminHome, AdminProducts } from './pages/admin/AdminPages';
 import { AdminOrderDetail, OrderManagement } from './pages/admin/OrderManagementPages';
 import HeroSettingsPage from './pages/admin/HeroSettingsPage';
 import AdminFcmSettingsPage from './pages/admin/AdminFcmSettingsPage';
+import AdminNotificationsPage from './pages/admin/AdminNotificationsPage';
+import AdminSupportPage from './pages/admin/AdminSupportPage';
+import AdminCustomersPage from './pages/admin/AdminCustomersPage';
+import { AdminForgotPasswordPage, AdminLoginPage, AdminResetPasswordPage } from './pages/AdminAuthPages';
+import WhatsAppChat from './components/WhatsAppChat';
+import { WhatsAppChatProvider } from './contexts/WhatsAppChatContext';
+import AuthInitializer from './components/AuthInitializer';
 
 const customerLinks = [
   { to: '/customer', label: 'Overview' },
@@ -34,95 +41,113 @@ const customerLinks = [
 ];
 
 const adminLinks = [
-  { to: '/admin', label: 'Overview' },
+  { to: '/admin/dashboard', label: 'Overview' },
   { to: '/admin/orders', label: 'Orders' },
+  { to: '/admin/support', label: 'Support' },
+  { to: '/admin/customers', label: 'Customers' },
   { to: '/admin/notifications', label: 'Notifications' },
   { to: '/admin/hero', label: 'Hero images' },
   { to: '/admin/products', label: 'Products' },
+  { to: '/admin/push-settings', label: 'Push settings' },
 ];
 
 const App = () => (
-  <Routes>
-    <Route element={<StoreLayout />}>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/search" element={<CatalogPage />} />
-      <Route path="/category/:category" element={<CatalogPage />} />
-      <Route path="/product/:id" element={<ProductPage />} />
-      <Route path="/shop/:id" element={<ShopPage />} />
-      <Route path="/cart" element={<CartPage />} />
-      <Route path="/checkout" element={<CheckoutPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/account" element={<AccountPage />} />
-      <Route
-        path="/orders"
-        element={
-          <Protected>
-            <OrdersPage />
-          </Protected>
-        }
-      />
-      <Route
-        path="/orders/:id"
-        element={
-          <Protected>
-            <OrderDetailPage />
-          </Protected>
-        }
-      />
-      <Route
-        path="/wishlist"
-        element={
-          <Protected>
-            <WishlistPage />
-          </Protected>
-        }
-      />
-      <Route
-        path="/requests"
-        element={
-          <Protected>
-            <CustomRequestPage />
-          </Protected>
-        }
-      />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/contact" element={<ContactPage />} />
-      <Route path="/support" element={<SupportPage />} />
-      <Route path="/privacy" element={<PrivacyPage />} />
-      <Route path="/terms" element={<TermsPage />} />
-    </Route>
+  <WhatsAppChatProvider>
+    <AuthInitializer />
+    <Routes>
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
+      <Route path="/admin/reset-password" element={<AdminResetPasswordPage />} />
+      <Route element={<StoreLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/search" element={<CatalogPage />} />
+        <Route path="/category/:category" element={<CatalogPage />} />
+        <Route path="/product/:id" element={<ProductPage />} />
+        <Route path="/shop/:id" element={<ShopPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<Protected><CheckoutPage /></Protected>} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/account"
+          element={<Protected><AccountPage /></Protected>}
+        />
+        <Route
+          path="/orders"
+          element={
+            <Protected>
+              <OrdersPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/orders/:id"
+          element={
+            <Protected>
+              <OrderDetailPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/wishlist"
+          element={
+            <Protected>
+              <WishlistPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/requests"
+          element={
+            <Protected>
+              <CustomRequestPage />
+            </Protected>
+          }
+        />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/support" element={<SupportPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+      </Route>
 
-    <Route
-      path="/customer"
-      element={
-        <Protected roles={['customer']}>
-          <DashboardLayout links={customerLinks} title="User dashboard" />
-        </Protected>
-      }
-    >
-      <Route index element={<CustomerHome />} />
-      <Route path="orders" element={<OrdersPage />} />
-      <Route path="wishlist" element={<WishlistPage />} />
-    </Route>
+      <Route
+        path="/customer"
+        element={
+          <Protected roles={['customer']}>
+            <DashboardLayout links={customerLinks} title="User dashboard" />
+          </Protected>
+        }
+      >
+        <Route index element={<CustomerHome />} />
+        <Route path="orders" element={<OrdersPage />} />
+        <Route path="wishlist" element={<WishlistPage />} />
+      </Route>
 
-    <Route
-      path="/admin"
-      element={
-        <Protected roles={['admin']}>
-          <DashboardLayout links={adminLinks} title="Admin dashboard" />
-        </Protected>
-      }
-    >
-      <Route index element={<AdminHome />} />
-      <Route path="orders" element={<OrderManagement />} />
-      <Route path="orders/:id" element={<AdminOrderDetail />} />
-      <Route path="hero" element={<HeroSettingsPage />} />
-      <Route path="notifications" element={<AdminFcmSettingsPage />} />
-      <Route path="products" element={<AdminProducts />} />
-    </Route>
+      <Route
+        path="/admin"
+        element={
+          <Protected roles={['admin']}>
+            <DashboardLayout links={adminLinks} title="Admin dashboard" />
+          </Protected>
+        }
+      >
+        <Route index element={<AdminHome />} />
+        <Route path="dashboard" element={<AdminHome />} />
+        <Route path="orders" element={<OrderManagement />} />
+        <Route path="orders/:id" element={<AdminOrderDetail />} />
+        <Route path="hero" element={<HeroSettingsPage />} />
+        <Route path="notifications" element={<AdminNotificationsPage />} />
+        <Route path="support" element={<AdminSupportPage />} />
+        <Route path="customers" element={<AdminCustomersPage />} />
+        <Route path="push-settings" element={<AdminFcmSettingsPage />} />
+        <Route path="products" element={<AdminProducts />} />
+      </Route>
 
-    <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+    <WhatsAppChat />
+  </WhatsAppChatProvider>
 );
 
 export default App;

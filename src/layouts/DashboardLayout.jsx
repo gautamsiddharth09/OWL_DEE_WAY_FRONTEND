@@ -1,27 +1,46 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { BellRing, Boxes, ClipboardList, Heart, Image as ImageIcon, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
+import { Bell, BellRing, Boxes, ClipboardList, Heart, Image as ImageIcon, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag, LifeBuoy, Users } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import NotificationBell from '../components/NotificationBell';
 import ToastStack from '../components/ToastStack';
-import useSocket from '../hooks/useSocket';
 import { logout } from '../store/authSlice';
 import { AdminFcmProvider } from '../contexts/AdminFcmContext';
+import api from '../services/api';
+import { pushToast } from '../store/uiSlice';
 
 const DashboardLayout = ({ links, title }) => {
-  useSocket();
   const user = useSelector((state) => state.auth.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
   const isAdmin = title === 'Admin dashboard';
   const icons = {
     '/admin': LayoutDashboard,
     '/admin/orders': ClipboardList,
     '/admin/products': Boxes,
     '/admin/hero': ImageIcon,
-    '/admin/notifications': BellRing,
+    '/admin/support': LifeBuoy,
+    '/admin/customers': Users,
+    '/admin/notifications': Bell,
+    '/admin/push-settings': BellRing,
     '/customer': LayoutDashboard,
     '/customer/orders': ShoppingBag,
     '/customer/wishlist': Heart,
+  };
+
+  const signOut = async () => {
+    setLoggingOut(true);
+    try {
+      await api.post('/auth/logout');
+      dispatch(logout());
+      navigate('/');
+    } catch (error) {
+      dispatch(pushToast({ message: error.message }));
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -37,6 +56,7 @@ const DashboardLayout = ({ links, title }) => {
           ) : <p className="font-heading text-sm font-semibold text-brown">{title}</p>}
         </div>
         <div className="flex items-center gap-3 text-sm">
+          <NotificationBell dark={isAdmin} />
           {isAdmin && (
             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#efb840] text-xs font-bold text-[#211b27]">
               {user?.name?.trim().split(/\s+/).slice(-1)[0]?.slice(0, 1).toUpperCase() || 'A'}
@@ -47,13 +67,11 @@ const DashboardLayout = ({ links, title }) => {
             className={isAdmin
               ? 'inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/10'
               : 'btn-outline py-1.5 text-xs'}
-            onClick={() => {
-              dispatch(logout());
-              navigate('/');
-            }}
+            onClick={signOut}
+            disabled={loggingOut}
           >
             {isAdmin && <LogOut size={14} />}
-            <span>Logout</span>
+            <span>{loggingOut ? 'Signing out…' : 'Logout'}</span>
           </button>
         </div>
       </header>

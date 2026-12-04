@@ -1,36 +1,39 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const storedUser = localStorage.getItem('odw_user');
-const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-const initialUser = parsedUser && ['seller', 'delivery'].includes(parsedUser.role)
-  ? { ...parsedUser, role: 'customer' }
-  : parsedUser;
+localStorage.removeItem('odw_user');
+localStorage.removeItem('odw_token');
 
 const authSlice = createSlice({
   name: 'auth',
   initialState: {
-    user: initialUser,
-    token: localStorage.getItem('odw_token'),
+    user: null,
+    initialized: false,
+    mutationId: 0,
   },
   reducers: {
     setCredentials: (state, action) => {
       state.user = action.payload.user;
-      state.token = action.payload.token;
-      localStorage.setItem('odw_user', JSON.stringify(action.payload.user));
-      localStorage.setItem('odw_token', action.payload.token);
+      state.initialized = true;
+      state.mutationId += 1;
     },
     updateUser: (state, action) => {
-      state.user = { ...state.user, ...action.payload };
-      localStorage.setItem('odw_user', JSON.stringify(state.user));
+      if (state.user) state.user = { ...state.user, ...action.payload };
+    },
+    setAuthInitialized: (state) => {
+      state.initialized = true;
     },
     logout: (state) => {
       state.user = null;
-      state.token = null;
-      localStorage.removeItem('odw_user');
-      localStorage.removeItem('odw_token');
+      state.initialized = true;
+      state.mutationId += 1;
     },
   },
 });
 
-export const { setCredentials, updateUser, logout } = authSlice.actions;
+export const {
+  setCredentials,
+  updateUser,
+  setAuthInitialized,
+  logout,
+} = authSlice.actions;
 export default authSlice.reducer;
