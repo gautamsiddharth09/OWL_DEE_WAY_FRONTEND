@@ -108,7 +108,7 @@ textarea {
 }
 
 .review-marquee:hover .review-marquee-track,
-.review-marquee:focus-within .review-marquee-track {
+.review-marquee.is-paused .review-marquee-track {
   animation-play-state: paused;
 }
 

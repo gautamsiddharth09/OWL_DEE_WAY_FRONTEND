@@ -276,7 +276,11 @@ const HomePage = () => {
         </div>
         {reviews.length > 0 ? (
           <div className="container-pad">
-            <div className="review-marquee overflow-hidden" role="region" aria-label="Customer reviews">
+            <div
+              className={`review-marquee overflow-hidden ${selectedReview ? 'is-paused' : ''}`}
+              role="region"
+              aria-label="Customer reviews"
+            >
               <div className={`review-marquee-track flex w-max ${reviews.length > 1 ? 'is-animated' : ''}`}>
                 {[0, ...(reviews.length > 1 ? [1] : [])].map((copy) => (
                   <ul
