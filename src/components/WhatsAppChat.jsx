@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useWhatsAppChat } from '../contexts/WhatsAppChatContext';
-import { createWhatsAppUrl } from '../utils/whatsapp';
-
-const welcomeMessage = 'Hello OWL DEE WAY Team! 👋\n\nI\'m interested in your products and would like to know more. Could you please assist me?';
+import { createWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
 const WhatsAppMark = () => (
   <svg aria-hidden="true" viewBox="0 0 32 32" className="h-7 w-7 fill-current">
@@ -19,7 +17,9 @@ const WhatsAppChat = () => {
   const productMessage = currentProduct
     ? `I'm interested in ${currentProduct.name}: ${currentProduct.url}`
     : null;
-  const message = productMessage ? `${welcomeMessage}\n\n${productMessage}` : welcomeMessage;
+  const message = productMessage
+    ? `${DEFAULT_WHATSAPP_MESSAGE}\n\n${productMessage}`
+    : DEFAULT_WHATSAPP_MESSAGE;
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -84,7 +84,7 @@ const WhatsAppChat = () => {
           </div>
           <div className="bg-[#f7f4ed] p-4">
             <div className="max-w-[17rem] rounded-2xl rounded-tl-sm bg-white p-3 text-sm leading-relaxed text-ink shadow-sm">
-              {welcomeMessage}
+              {DEFAULT_WHATSAPP_MESSAGE}
             </div>
             {currentProduct && (
               <p className="mt-3 text-xs leading-relaxed text-ink/65">

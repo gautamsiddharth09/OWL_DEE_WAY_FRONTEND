@@ -157,7 +157,7 @@ const ProductPage = () => {
             <span>{product.reviewCount} reviews</span>
           </div>
           <div className="mt-4 flex items-end gap-3">
-            <p className="font-heading text-3xl text-brown">{inr(product.price)}</p>
+            <p className="font-body text-3xl font-semibold text-brown">{inr(product.price)}</p>
             {product.mrp > product.price && <p className="text-ink/40 line-through">{inr(product.mrp)}</p>}
           </div>
           <p className="mt-4 text-ink/80">{product.description}</p>

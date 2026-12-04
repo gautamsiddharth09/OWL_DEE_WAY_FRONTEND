@@ -3,16 +3,18 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Banknote,
   BadgeCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Headphones,
   MapPinned,
+  PackageCheck,
   ShieldCheck,
   Store,
   Truck,
+  Undo2,
   X,
 } from 'lucide-react';
 import api from '../services/api';
@@ -22,7 +24,40 @@ import CategoryCard from '../components/CategoryCard';
 import ProductCard from '../components/ProductCard';
 import Rating from '../components/Rating';
 import Skeleton from '../components/Skeleton';
+import UserAvatar from '../components/UserAvatar';
 import { t } from '../utils/i18n';
+
+const getBalancedPopularProducts = (feed) => {
+  if (!feed) return [];
+
+  const categories = [feed.food || [], feed.gadgets || [], feed.interior || []];
+  const products = [];
+  const seen = new Set();
+  let index = 0;
+
+  while (products.length < 8) {
+    let foundAtIndex = false;
+    categories.forEach((items) => {
+      const product = items[index];
+      if (product && !seen.has(String(product._id))) {
+        products.push(product);
+        seen.add(String(product._id));
+        foundAtIndex = true;
+      }
+    });
+    if (!foundAtIndex) break;
+    index += 1;
+  }
+
+  (feed.popular || []).forEach((product) => {
+    if (products.length < 8 && !seen.has(String(product._id))) {
+      products.push(product);
+      seen.add(String(product._id));
+    }
+  });
+
+  return products.slice(0, 8);
+};
 
 const HomePage = () => {
   const location = useSelector((state) => state.location);
@@ -56,9 +91,7 @@ const HomePage = () => {
     ? data.heroImages
     : ['https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1200&q=85'];
   const activeHeroIndex = heroIndex % heroImages.length;
-  const averageReview = reviews.length
-    ? reviews.reduce((total, review) => total + Number(review.rating || 0), 0) / reviews.length
-    : 0;
+  const popularProducts = getBalancedPopularProducts(data);
 
   useEffect(() => {
     if (heroImages.length < 2) return undefined;
@@ -96,10 +129,10 @@ const HomePage = () => {
       <section className="bg-cream">
         <div className="container-pad grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-8">
           <div className="max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{t(language, 'tagline')}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-gold">{t(language, 'tagline')}</p>
             <h1 className="mt-3 text-4xl leading-[1.12] sm:text-5xl lg:text-5xl">{t(language, 'hero')}</h1>
             <p className="mt-4 max-w-lg text-base leading-7 text-ink/70">
-              Food, gadgets and interiors from trusted shops near you in {location.city || 'your area'}. Direct from local sellers, without extra hops.
+              Discover food, gadgets and interiors from trusted local shops in {location.city || 'your area'}, with same-day delivery.
             </p>
             <div className="mt-6 space-y-3">
               <div className="rounded-2xl border border-beige/80 bg-white p-3 shadow-soft">
@@ -156,6 +189,27 @@ const HomePage = () => {
         </div>
       </section>
 
+      <section className="container-pad mt-4" aria-label="Local shopping promises">
+        <div className="border-y border-brown/15 py-2 sm:py-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4">
+          {[
+            { icon: Store, label: 'Handpicked local stores' },
+            { icon: Truck, label: 'Same-day delivery' },
+            { icon: BadgeCheck, label: 'Quality checked' },
+            { icon: Headphones, label: 'Local support' },
+          ].map(({ icon: Icon, label }) => (
+            <div
+              key={label}
+              className="flex min-h-9 items-center justify-center gap-2 px-1.5 py-1 sm:px-2"
+            >
+              <Icon size={15} className="shrink-0 text-gold" aria-hidden="true" />
+              <span className="text-[11px] font-medium leading-tight text-brown sm:text-[13px]">{label}</span>
+            </div>
+          ))}
+          </div>
+        </div>
+      </section>
+
       <section className="container-pad mt-8">
         <h2 className="mb-4 text-2xl">Product by Category</h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -190,23 +244,24 @@ const HomePage = () => {
         </div>
       )}
 
-      {data && section('Popular near you', data.popular)}
+      {data && section('Popular near you', popularProducts)}
       {data && section('Recently added', data.newest?.slice(0, 4), '/search?sort=newest')}
 
       <section className="container-pad mt-14">
         <div className="grid gap-8 overflow-hidden rounded-3xl bg-brown p-6 text-cream shadow-card sm:p-9 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:p-11">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Fast & reliable delivery</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-gold">Fast & reliable delivery</p>
             <h2 className="mt-2 text-3xl leading-tight text-cream sm:text-4xl">Your order, our responsibility.</h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-beige">
               From trusted neighborhood shops to your doorstep, OWL DEE WAY makes local shopping easy.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {[
-              { icon: Truck, title: 'Same-day local delivery', text: 'Quick delivery from shops near you.' },
-              { icon: BadgeCheck, title: 'Verified neighborhood shops', text: 'Discover trusted local sellers.' },
-              { icon: Banknote, title: 'COD & easy support', text: 'Simple checkout and helpful support.' },
+              { icon: ShieldCheck, title: 'Safe & hygienic', text: 'Thoughtful handling from trusted local shops.' },
+              { icon: PackageCheck, title: 'Carefully packed', text: 'Orders prepared with care for the journey.' },
+              { icon: Truck, title: 'Reliable delivery', text: 'Dependable same-day delivery around you.' },
+              { icon: Undo2, title: 'Easy returns', text: 'Friendly support if something is not right.' },
             ].map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.07] p-4">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-gold/15 text-gold">
@@ -221,7 +276,7 @@ const HomePage = () => {
       </section>
 
       <section className="container-pad mt-14">
-        <h2 className="mb-5 text-2xl">How it works</h2>
+        <h2 className="mb-5 text-2xl">How It Works</h2>
         <div className="grid gap-4 md:grid-cols-4">
           {[
             {
@@ -257,22 +312,9 @@ const HomePage = () => {
       <section className="mt-14 bg-[#f8efdc] py-9 sm:py-12" aria-label="Customer reviews">
         <div className="container-pad mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Kind words from our customers</p>
-            <h2 className="mt-1 text-2xl sm:text-3xl">Local love, delivered.</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-gold">Kind words from our customers</p>
+            <h2 className="mt-1 text-2xl sm:text-3xl">Customer Reviews</h2>
           </div>
-          {reviews.length > 0 && (
-            <div className="flex items-center gap-3 rounded-2xl border border-beige bg-white px-4 py-3 shadow-soft">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-cream text-gold">
-                <ShieldCheck size={21} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="flex items-center gap-1 text-sm font-bold text-brown">
-                  <Rating value={averageReview} /> <span className="text-ink/45">/ 5</span>
-                </p>
-                <p className="mt-0.5 text-[11px] text-ink/60">From {reviews.length} recent customer reviews</p>
-              </div>
-            </div>
-          )}
         </div>
         {reviews.length > 0 ? (
           <div className="container-pad">
@@ -298,21 +340,31 @@ const HomePage = () => {
                           className="flex h-full w-full flex-col rounded-2xl border border-beige bg-white p-5 text-left shadow-soft transition hover:-translate-y-1 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown"
                         >
                           <span className="flex w-full items-center justify-between gap-3">
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-bold text-brown">
-                                {review.customer?.name || 'Customer'}
-                              </span>
-                              {review.verifiedPurchase && (
-                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#edf6eb] px-2 py-1 text-[10px] font-semibold text-leaf">
-                                  <BadgeCheck size={12} aria-hidden="true" /> Verified purchase
+                            <span className="flex min-w-0 items-center gap-3">
+                              <UserAvatar user={review.customer} size="small" />
+                              <span className="min-w-0">
+                                <span className="block break-words text-sm font-bold text-brown">
+                                  {review.customer?.name || 'Customer'}
                                 </span>
-                              )}
+                                {review.verifiedPurchase && (
+                                  <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#edf6eb] px-2 py-1 text-[10px] font-semibold text-leaf">
+                                    <BadgeCheck size={12} aria-hidden="true" /> Verified purchase
+                                  </span>
+                                )}
+                              </span>
                             </span>
                             <Rating value={review.rating} />
                           </span>
-                          <span className="mt-4 line-clamp-3 w-full text-sm leading-6 text-ink/75">
+                          <span className="mt-4 whitespace-pre-wrap break-words text-sm leading-6 text-ink/75">
                             “{review.comment || 'Shared a rating for their OWL DEE WAY experience.'}”
                           </span>
+                          {review.images?.[0] && (
+                            <img
+                              src={review.images[0]}
+                              alt="Photo shared with this review"
+                              className="mt-3 h-12 w-12 rounded-lg object-cover"
+                            />
+                          )}
                           <span className="mt-auto pt-3 text-xs font-semibold text-brown/70">Read full review →</span>
                         </button>
                       </li>

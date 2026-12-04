@@ -18,7 +18,7 @@ const AnnouncementBar = () => (
     </div>
     <div className="announcement-static" aria-hidden="true">
       {announcements.map((announcement) => (
-        <span key={announcement}>{announcement}</span>
+        <span key={announcement} className="announcement-copy">{announcement}</span>
       ))}
     </div>
   </div>

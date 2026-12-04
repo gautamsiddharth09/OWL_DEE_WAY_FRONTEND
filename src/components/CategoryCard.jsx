@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 const CategoryCard = ({ to, title, subtitle, image, tone = 'beige' }) => (
   <Link
     to={to}
-    className={`group relative overflow-hidden rounded-2xl ${tone === 'white' ? 'bg-white' : 'bg-beige'} shadow-card`}
+    className={`group relative overflow-hidden rounded-2xl border border-brown/10 transition duration-200 hover:-translate-y-1 hover:shadow-card ${tone === 'white' ? 'bg-white' : 'bg-beige'} shadow-soft`}
   >
     <div className="flex min-h-[160px] items-center p-5 sm:min-h-[200px]">
       <div className="relative z-10 w-[54%]">

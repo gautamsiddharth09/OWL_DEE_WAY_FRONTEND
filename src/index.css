@@ -59,7 +59,7 @@ textarea {
 }
 
 .card {
-  @apply rounded-2xl bg-white shadow-card;
+  @apply rounded-2xl border border-brown/10 bg-white shadow-card;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -68,6 +68,8 @@ textarea {
 
 .announcement-bar {
   overflow: hidden;
+  display: flex;
+  justify-content: center;
   border-bottom: 1px solid rgb(230 157 36 / 30%);
   background: var(--brown);
   color: #f8d99a;
@@ -87,14 +89,22 @@ textarea {
 
 .announcement-copy {
   flex: none;
-  padding: 0.62rem 2rem;
+  padding: 0.55rem 2rem;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .announcement-static {
   display: none;
+  width: min(100%, 72rem);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.25rem 1rem;
 }
 
 .review-card {
@@ -143,13 +153,13 @@ textarea {
   }
 }
 
-@keyframes announcement-scroll {
+@keyframes review-scroll {
   to {
     transform: translateX(-50%);
   }
 }
 
-@keyframes review-scroll {
+@keyframes announcement-scroll {
   to {
     transform: translateX(-50%);
   }
@@ -162,19 +172,10 @@ textarea {
 
   .announcement-static {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem 1.25rem;
-    padding: 0.55rem 1rem;
-    text-align: center;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    line-height: 1.5;
-    letter-spacing: 0.04em;
   }
 
-  .announcement-static span {
-    max-width: 100%;
+  .announcement-static .announcement-copy {
+    flex: 1 1 150px;
     white-space: normal;
   }
 
@@ -189,13 +190,5 @@ textarea {
 
   .review-marquee-track > ul[aria-hidden='true'] {
     display: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .announcement-copy {
-    padding-right: 1rem;
-    padding-left: 1rem;
-    font-size: 0.65rem;
   }
 }

@@ -12,12 +12,12 @@ export default {
         ink: '#29180F',
       },
       fontFamily: {
-        heading: ['Poppins', 'sans-serif'],
+        heading: ['Playfair Display', 'serif'],
         body: ['Inter', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 8px 24px rgba(41, 24, 15, 0.08)',
-        soft: '0 4px 14px rgba(101, 43, 18, 0.08)',
+        card: '0 10px 30px -10px rgba(92, 42, 18, 0.08)',
+        soft: '0 10px 30px -10px rgba(92, 42, 18, 0.08)',
       },
       borderRadius: {
         btn: '12px',

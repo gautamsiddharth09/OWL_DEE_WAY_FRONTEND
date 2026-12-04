@@ -41,6 +41,11 @@ const MapClickHandler = ({ onChoose }) => {
 const MapLocationPicker = () => {
   const location = useSelector((state) => state.location);
   const dispatch = useDispatch();
+  const locationLabel = location.area && location.city
+    ? (location.area.toLowerCase().includes(location.city.toLowerCase())
+      ? location.area
+      : `${location.area}, ${location.city}`)
+    : location.area || location.city || 'Choose location';
   const [open, setOpen] = useState(false);
   const [point, setPoint] = useState([location.lat, location.lng]);
   const [query, setQuery] = useState('');
@@ -164,7 +169,7 @@ const MapLocationPicker = () => {
           <span className="min-w-0">
             <span className="block text-[10px] uppercase tracking-wide text-brown/50">Deliver to</span>
             <span className="block max-w-[190px] truncate text-sm font-semibold text-brown">
-              {[location.area, location.city].filter(Boolean).join(', ') || 'Choose location'}
+              {locationLabel}
             </span>
           </span>
         </button>

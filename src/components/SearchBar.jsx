@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { ArrowRight, House, Search, Smartphone, TrendingUp, Utensils, X } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { t } from '../utils/i18n';
 import api from '../services/api';
@@ -32,6 +32,13 @@ const SearchBar = ({ large = false }) => {
   const inputRef = useRef(null);
   const searchTerm = q.trim();
   const showSuggestions = focused && searchTerm.length >= 2;
+  const showQuickSuggestions = focused && searchTerm.length < 2;
+  const quickCategories = [
+    { label: 'Food', to: '/category/food', Icon: Utensils },
+    { label: 'Gadgets', to: '/category/gadgets', Icon: Smartphone },
+    { label: 'Interior', to: '/category/interior', Icon: House },
+  ];
+  const trendingSearches = ['Cakes', 'Earbuds', 'Table lamps'];
 
   useEffect(() => {
     if (!focused) return undefined;
@@ -135,7 +142,7 @@ const SearchBar = ({ large = false }) => {
         placeholder={t(language, 'search')}
         role="combobox"
         aria-autocomplete="list"
-        aria-expanded={showSuggestions}
+        aria-expanded={showSuggestions || showQuickSuggestions}
         aria-controls={suggestionsId}
         aria-activedescendant={activeIndex >= 0 ? `${suggestionsId}-option-${activeIndex}` : undefined}
         autoComplete="off"
@@ -154,6 +161,46 @@ const SearchBar = ({ large = false }) => {
         >
           <X size={16} aria-hidden="true" />
         </button>
+      )}
+      {showQuickSuggestions && (
+        <div
+          id={suggestionsId}
+          className="absolute left-0 right-0 top-full z-[70] mt-2 overflow-hidden rounded-2xl border border-brown/10 bg-white p-4 text-ink shadow-card"
+        >
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brown/55">Browse categories</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {quickCategories.map(({ label, to, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => setFocused(false)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-xs font-semibold text-brown transition hover:bg-beige"
+                >
+                  <Icon size={14} aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="mt-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brown/55">Trending searches</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {trendingSearches.map((term) => (
+                <Link
+                  key={term}
+                  to={`/search?q=${encodeURIComponent(term)}`}
+                  onClick={() => setFocused(false)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-brown/10 px-3 py-1.5 text-xs text-ink/75 transition hover:border-gold hover:bg-cream"
+                >
+                  <TrendingUp size={13} aria-hidden="true" />
+                  {term}
+                  <ArrowRight size={12} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
       {showSuggestions && (
         <div

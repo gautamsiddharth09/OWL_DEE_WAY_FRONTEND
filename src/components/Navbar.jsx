@@ -62,7 +62,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-beige/80 bg-white/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-brown/10 bg-white/80 shadow-sm backdrop-blur-md">
       <div className="container-pad flex items-center gap-3 py-3">
         <BrandLogo />
         <div className="hidden lg:block">
