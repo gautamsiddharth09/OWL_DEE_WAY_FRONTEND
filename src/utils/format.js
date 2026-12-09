@@ -11,6 +11,7 @@ export const categoryLabel = {
   food: 'Food & Bakery',
   gadgets: 'Gadgets & Electronics',
   interior: 'Interior & Home Essentials',
+  all_products: 'All Products',
 };
 
 export const statusLabel = {

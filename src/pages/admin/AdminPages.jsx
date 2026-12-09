@@ -21,7 +21,7 @@ const productCategories = [
   { value: 'food', label: 'Food' },
   { value: 'gadgets', label: 'Gadgets' },
   { value: 'interior', label: 'Interior' },
-  { value: 'Others', label: 'Others' }
+  { value: 'all_products', label: 'All Products' },
 ];
 
 const categoryProductFields = {
@@ -282,6 +282,7 @@ export const AdminProducts = () => {
   const emptyForm = {
     id: '',
     category: 'food',
+    shopCategory: 'food',
     name: '',
     description: '',
     subcategory: '',
@@ -297,6 +298,8 @@ export const AdminProducts = () => {
     customizable: false,
   };
   const [form, setForm] = useState(emptyForm);
+  const detailCategory = form.category === 'all_products' ? form.shopCategory : form.category;
+  const fields = categoryProductFields[detailCategory] || [];
 
   useEffect(() => {
     const previews = files.map((file) => URL.createObjectURL(file));
@@ -330,12 +333,13 @@ export const AdminProducts = () => {
         Object.entries(form.attributes)
           .filter(([key, value]) => key !== 'subcategory'
             && value != null
-            && categoryProductFields[form.category].some((field) => field.name === key)
+            && fields.some((field) => field.name === key)
             && String(value).trim() !== '')
           .map(([key, value]) => [key, String(value).trim()])
       );
       const payload = {
         ...form,
+        shopCategory: detailCategory,
         images,
         sku: form.sku.trim(),
         attributes,
@@ -366,6 +370,7 @@ export const AdminProducts = () => {
     setForm({
       id: product._id,
       category: product.category || product.shop?.category || 'food',
+      shopCategory: product.shop?.category || product.category || 'food',
       name: product.name || '',
       description: product.description || '',
       subcategory: product.subcategory || '',
@@ -421,6 +426,9 @@ export const AdminProducts = () => {
                 onChange={(event) => setForm((current) => ({
                   ...current,
                   category: event.target.value,
+                  shopCategory: event.target.value === 'all_products'
+                    ? current.shopCategory
+                    : event.target.value,
                 }))}
               >
                 {productCategories.map((category) => (
@@ -428,6 +436,23 @@ export const AdminProducts = () => {
                 ))}
               </select>
             </label>
+            {form.category === 'all_products' && (
+              <label className="space-y-1 text-sm font-medium">
+                <span>Catalog shop category</span>
+                <select
+                  required
+                  value={form.shopCategory}
+                  onChange={(event) => setForm((current) => ({
+                    ...current,
+                    shopCategory: event.target.value,
+                  }))}
+                >
+                  {productCategories.filter((category) => category.value !== 'all_products').map((category) => (
+                    <option key={category.value} value={category.value}>{category.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
           <input required placeholder="Product name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
           <textarea rows="3" placeholder="Description (optional)" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />
@@ -444,7 +469,7 @@ export const AdminProducts = () => {
               <span className="ml-1 font-normal text-ink/50">(all optional)</span>
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
-              {categoryProductFields[form.category].map((field) => {
+              {fields.map((field) => {
                 const value = field.name === 'subcategory'
                   ? form.subcategory
                   : form.attributes[field.name] ?? '';
