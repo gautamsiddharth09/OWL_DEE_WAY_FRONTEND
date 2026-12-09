@@ -67,25 +67,40 @@ const HomePage = () => {
   const [data, setData] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [error, setError] = useState('');
+  const [reviewError, setReviewError] = useState('');
   const [heroIndex, setHeroIndex] = useState(0);
   const [selectedReview, setSelectedReview] = useState(null);
   const reviewDialogRef = useRef(null);
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
+      setError('');
       try {
-        const [home, reviewRes] = await Promise.all([
-          api.get('/products/home', { params: { lat: location.lat, lng: location.lng } }),
-          api.get('/reviews/public'),
-        ]);
-        setData(home.data.data);
-        setReviews(reviewRes.data.data.items);
+        const home = await api.get('/products/home', { params: { lat: location.lat, lng: location.lng } });
+        if (active) setData(home.data.data);
       } catch (err) {
-        setError(err.message);
+        if (active) setError(err.message);
       }
     };
     load();
+    return () => { active = false; };
   }, [location.lat, location.lng]);
+
+  useEffect(() => {
+    let active = true;
+    const loadReviews = async () => {
+      setReviewError('');
+      try {
+        const response = await api.get('/reviews/public');
+        if (active) setReviews(response.data.data.items);
+      } catch (err) {
+        if (active) setReviewError(err.message);
+      }
+    };
+    loadReviews();
+    return () => { active = false; };
+  }, []);
 
   const heroImages = data?.heroImages?.length
     ? data.heroImages
@@ -316,6 +331,7 @@ const HomePage = () => {
             <h2 className="mt-1 text-2xl sm:text-3xl">Customer Reviews</h2>
           </div>
         </div>
+        {reviewError && <p className="container-pad mb-4 text-sm text-red-700">{reviewError}</p>}
         {reviews.length > 0 ? (
           <div className="container-pad">
             <div
