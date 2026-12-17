@@ -99,7 +99,7 @@ const HomePage = () => {
 
   const heroImages = data?.heroImages?.length
     ? data.heroImages
-    : ['https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1200&q=85'];
+    : [];
   const activeHeroIndex = heroIndex % heroImages.length;
   const popularProducts = getBalancedPopularProducts(data);
 
