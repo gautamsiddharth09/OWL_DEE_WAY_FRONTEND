@@ -63,8 +63,8 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-brown/10 bg-white/80 shadow-sm backdrop-blur-md">
-      <div className="container-pad flex items-center gap-3 py-3">
-        <BrandLogo />
+      <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-3 py-1 sm:px-4 lg:px-6">
+        <BrandLogo small />
         <div className="hidden lg:block">
           <LocationPicker />
         </div>
@@ -113,14 +113,14 @@ const Navbar = () => {
           )}
         </nav>
       </div>
-      <div className="container-pad hidden items-center gap-2 border-t border-beige/70 py-2 text-sm font-medium md:flex">
+      <div className="mx-auto hidden w-full max-w-[1600px] items-center gap-2 border-t border-beige/70 px-3 py-0.5 text-sm font-medium sm:px-4 lg:px-6 md:flex">
         {links.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/search'}
             className={({ isActive }) =>
-              `inline-flex items-center gap-2 rounded-full px-3 py-2 transition ${
+              `inline-flex items-center gap-2 rounded-full px-3 py-1 transition ${
                 isActive ? 'bg-cream font-semibold text-brown' : 'text-ink/65 hover:bg-cream hover:text-brown'
               }`
             }
@@ -130,7 +130,7 @@ const Navbar = () => {
           </NavLink>
         ))}
       </div>
-      <div className="container-pad flex flex-col gap-2 pb-3 md:flex-row md:items-center lg:hidden">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-1.5 px-3 pb-2 sm:px-4 lg:hidden">
         <div className="min-w-0 md:shrink-0">
           <LocationPicker compact />
         </div>

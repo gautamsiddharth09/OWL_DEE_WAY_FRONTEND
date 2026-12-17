@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Headphones,
   MapPinned,
   PackageCheck,
   ShieldCheck,
@@ -18,14 +17,11 @@ import {
   X,
 } from 'lucide-react';
 import api from '../services/api';
-import SearchBar from '../components/SearchBar';
-import LocationPicker from '../components/LocationPicker';
 import CategoryCard from '../components/CategoryCard';
 import ProductCard from '../components/ProductCard';
 import Rating from '../components/Rating';
 import Skeleton from '../components/Skeleton';
 import UserAvatar from '../components/UserAvatar';
-import { t } from '../utils/i18n';
 
 const getBalancedPopularProducts = (feed) => {
   if (!feed) return [];
@@ -61,7 +57,6 @@ const getBalancedPopularProducts = (feed) => {
 
 const HomePage = () => {
   const location = useSelector((state) => state.location);
-  const language = useSelector((state) => state.ui.language);
   const user = useSelector((state) => state.auth.user);
   const canReviewAsBuyer = user?.role === 'customer';
   const [data, setData] = useState(null);
@@ -141,29 +136,22 @@ const HomePage = () => {
 
   return (
     <div>
-      <section className="bg-cream">
-        <div className="container-pad grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-8">
-          <div className="max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-gold">{t(language, 'tagline')}</p>
-            <h1 className="mt-3 text-4xl leading-[1.12] sm:text-5xl lg:text-5xl">{t(language, 'hero')}</h1>
-            <p className="mt-4 max-w-lg text-base leading-7 text-ink/70">
-              Discover food, gadgets and interiors from trusted local shops in {location.city || 'your area'}, with same-day delivery.
-            </p>
-            <div className="mt-6 space-y-3">
-              <div className="rounded-2xl border border-beige/80 bg-white p-3 shadow-soft">
-                <LocationPicker />
-              </div>
-              <SearchBar large />
-            </div>
-          </div>
-          <div className="relative h-56 overflow-hidden rounded-3xl bg-[#f7efe0] shadow-card sm:h-[340px] lg:h-96">
+      <section aria-label="Featured local collections">
+        <div className="px-2 py-2 sm:px-3 sm:py-3">
+          <div className="relative mx-auto w-full max-w-[1920px] overflow-hidden rounded-2xl border border-brown/10 bg-[#f7efe0] shadow-card">
+            <img
+              src={heroImages[0]}
+              alt=""
+              aria-hidden="true"
+              className="invisible block h-auto w-full"
+            />
             {heroImages.map((image, index) => (
               <img
                 key={`${image}-${index}`}
                 src={image}
                 alt={`Featured local collection ${index + 1}`}
                 aria-hidden={index !== activeHeroIndex}
-                className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-1000 ease-in-out ${
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-1000 ease-in-out ${
                   index === activeHeroIndex ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
                 }`}
               />
@@ -204,30 +192,9 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className="container-pad mt-4" aria-label="Local shopping promises">
-        <div className="border-y border-brown/15 py-2 sm:py-2.5">
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-          {[
-            { icon: Store, label: 'Handpicked local stores' },
-            { icon: Truck, label: 'Same-day delivery' },
-            { icon: BadgeCheck, label: 'Quality checked' },
-            { icon: Headphones, label: 'Local support' },
-          ].map(({ icon: Icon, label }) => (
-            <div
-              key={label}
-              className="flex min-h-9 items-center justify-center gap-2 px-1.5 py-1 sm:px-2"
-            >
-              <Icon size={15} className="shrink-0 text-gold" aria-hidden="true" />
-              <span className="text-[11px] font-medium leading-tight text-brown sm:text-[13px]">{label}</span>
-            </div>
-          ))}
-          </div>
-        </div>
-      </section>
-
       <section className="container-pad mt-8">
         <h2 className="mb-4 text-2xl">Product by Category</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <CategoryCard
             to="/category/food"
             title="Food & Bakery"
@@ -246,6 +213,13 @@ const HomePage = () => {
             title="Interior & Home"
             subtitle="Furniture, lights and home decor"
             image="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=500&q=80"
+          />
+          <CategoryCard
+            to="/search"
+            title="All Products"
+            subtitle="Explore the complete collection"
+            image="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=500&q=80"
+            tone="white"
           />
         </div>
       </section>
